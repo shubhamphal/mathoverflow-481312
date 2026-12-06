@@ -7,6 +7,8 @@ public import Mathlib.Topology.ContinuousMap.SecondCountableSpace
 
 @[expose] public section
 
+set_option maxSynthPendingDepth 3
+
 namespace Mathoverflow481312
 
 def IsMinimalSystem {X : Type*} [TopologicalSpace X] (T : X → X) : Prop :=

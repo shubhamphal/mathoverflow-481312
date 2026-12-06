@@ -626,7 +626,7 @@ theorem genericPoints_low_borel_and_uniqueErgodicity {X : Type*} [MetricSpace X]
               linarith [abs_sub (g x) (g y), hB x, hB y]⟩
         have hinv : (pν : Measure X).map T = (pν : Measure X) := by
           have _ : IsProbabilityMeasure ((pν : Measure X).map T) :=
-            Measure.isProbabilityMeasure_map hT.measurable.aemeasurable
+            (Measure.isProbabilityMeasure_map_iff hT.measurable.aemeasurable).2 ‹_›
           refine probMeasure_eq_of_integral_eq fun g => ?_
           let gT : C(X, ℝ) := g.comp ⟨T, hT⟩
           rw [integral_map hT.measurable.aemeasurable g.continuous.aestronglyMeasurable]
@@ -3326,7 +3326,7 @@ private theorem empProb_converges (off : ℕ → ℕ) (t : BlockTag)
   rw [hμt_eq]
   have hinv : (plim : Measure Subshift).map shiftMap = (plim : Measure Subshift) := by
     have _ : IsProbabilityMeasure ((plim : Measure Subshift).map shiftMap) :=
-      Measure.isProbabilityMeasure_map shiftMap_continuous.measurable.aemeasurable
+      (Measure.isProbabilityMeasure_map_iff shiftMap_continuous.measurable.aemeasurable).2 ‹_›
     refine probMeasure_eq_of_integral_eq fun g => ?_
     let gT : C(Subshift, ℝ) := g.comp ⟨shiftMap, shiftMap_continuous⟩
     rw [integral_map shiftMap_continuous.measurable.aemeasurable g.continuous.aestronglyMeasurable]
@@ -3403,8 +3403,8 @@ theorem convexMix_invariant_and_oneObs :
       simp
     have hmap : (convexMix t).map shiftMap = convexMix t := by
       unfold convexMix
-      rw [Measure.map_add _ _ shiftMap_continuous.measurable,
-        Measure.map_smul, Measure.map_smul, hA.1.2, hB.1.2]
+      rw [Measure.map_add _ _ shiftMap_continuous.measurable, Measure.map_smul,
+        Measure.map_smul, hA.1.2, hB.1.2] <;> exact shiftMap_continuous.measurable.aemeasurable
     exact ⟨hprob, hmap⟩
   let u1 : Fin 1 → Bool := fun _ => true
   have hone_eq : oneObs = cylInd 1 u1 := by
@@ -6629,7 +6629,7 @@ theorem choquet_simplex_and_genericPoints_dichotomy :
     refine { measurable := shiftMap_continuous.measurable, map_eq := hinvA.2,
              aeconst_set := ?_ }
     intro E hE hEinv
-    rw [eventuallyConst_set']
+    rw [eventuallyEmptyOrUniv_iff']
     by_cases h0 : muA E = 0
     · exact Or.inl (ae_eq_empty.mpr h0)
     · right
@@ -6695,7 +6695,7 @@ theorem choquet_simplex_and_genericPoints_dichotomy :
     refine { measurable := shiftMap_continuous.measurable, map_eq := hinvB.2,
              aeconst_set := ?_ }
     intro E hE hEinv
-    rw [eventuallyConst_set']
+    rw [eventuallyEmptyOrUniv_iff']
     by_cases h0 : muB E = 0
     · exact Or.inl (ae_eq_empty.mpr h0)
     · right
@@ -7436,7 +7436,7 @@ private theorem muTwoSided_spec :
     fun M L u => tendsto_nhds_unique (hint2 (twoSidedCyl M L u)) (hcyl_tend M L u)
   have hinv2 : muTwoSided.map T2 = muTwoSided := by
     have _ : IsProbabilityMeasure (muTwoSided.map T2) :=
-      Measure.isProbabilityMeasure_map hT2.measurable.aemeasurable
+      (Measure.isProbabilityMeasure_map_iff hT2.measurable.aemeasurable).2 ‹_›
     have heq_int : ∀ g : C(TwoSidedSubshift, ℝ),
         ∫ y, g y ∂(muTwoSided.map T2) = ∫ y, g y ∂muTwoSided := fun g => by
       rw [integral_map hT2.measurable.aemeasurable g.continuous.aestronglyMeasurable]
@@ -7464,7 +7464,7 @@ private theorem muTwoSided_spec :
     let ms0 : MetricSpace (ℕ → Bool) := PiNat.metricSpace
     let _ : MetricSpace Subshift := @Subtype.metricSpace (ℕ → Bool) subshiftSet ms0
     have _ : IsProbabilityMeasure (muTwoSided.map projPlus) :=
-      Measure.isProbabilityMeasure_map projPlus_continuous.measurable.aemeasurable
+      (Measure.isProbabilityMeasure_map_iff projPlus_continuous.measurable.aemeasurable).2 ‹_›
     refine probMeasure_eq_of_integral_eq fun f => ?_
     rw [integral_map projPlus_continuous.measurable.aemeasurable f.continuous.aestronglyMeasurable]
     let fp : C(TwoSidedSubshift, ℝ) := f.comp ⟨projPlus, projPlus_continuous⟩
@@ -7910,7 +7910,7 @@ private theorem twoSided_both :
   let μe : Measure ↑twoSidedEncSet := muTwoSided.map twoSidedHomeo
   have _ : IsProbabilityMeasure muTwoSided := hinv2.1
   have hpe : IsProbabilityMeasure μe :=
-    Measure.isProbabilityMeasure_map twoSidedHomeo.continuous.measurable.aemeasurable
+    (Measure.isProbabilityMeasure_map_iff twoSidedHomeo.continuous.measurable.aemeasurable).2 ‹_›
   have _ : IsProbabilityMeasure μe := hpe
   have hmap_e : μe.map (Te : ↑twoSidedEncSet → ↑twoSidedEncSet) = μe := by
     rw [Measure.map_map Te.continuous.measurable twoSidedHomeo.continuous.measurable,
@@ -7978,12 +7978,12 @@ private theorem twoSided_both :
         aeconst_set := fun {E} hEm hEinv => by
           have hpi : T2 ⁻¹' (twoSidedHomeo ⁻¹' E) = twoSidedHomeo ⁻¹' E := by
             ext y; simpa [Te, T2] using Set.ext_iff.mp hEinv (twoSidedHomeo y)
-          rcases eventuallyConst_set'.mp (herg.aeconst_set
+          rcases eventuallyEmptyOrUniv_iff'.mp (herg.aeconst_set
             (hEm.preimage twoSidedHomeo.continuous.measurable) hpi) with h0 | h1
-          · exact eventuallyConst_set'.mpr (Or.inl (ae_eq_empty.mpr
+          · exact eventuallyEmptyOrUniv_iff'.mpr (Or.inl (ae_eq_empty.mpr
               ((Measure.map_apply twoSidedHomeo.continuous.measurable hEm).trans
                 (ae_eq_empty.mp h0))))
-          · exact eventuallyConst_set'.mpr (Or.inr (ae_eq_univ.mpr
+          · exact eventuallyEmptyOrUniv_iff'.mpr (Or.inr (ae_eq_univ.mpr
               ((Measure.map_apply twoSidedHomeo.continuous.measurable hEm.compl).trans
                 (ae_eq_univ.mp h1)))) }
     exact zero_ne_one (hnull_e ▸ (ergodic_ae_mem_genericPoints Te.continuous μe herge).2)
@@ -8391,7 +8391,7 @@ private theorem haarTriadic_spec :
     simpa [heq_m] using hplim_int
   have hinv : haarTriadic.map triadicSucc = haarTriadic := by
     have _ : IsProbabilityMeasure (haarTriadic.map triadicSucc) :=
-      Measure.isProbabilityMeasure_map triadicSucc_continuous.measurable.aemeasurable
+      (Measure.isProbabilityMeasure_map_iff triadicSucc_continuous.measurable.aemeasurable).2 ‹_›
     have hfin : (⟨haarTriadic.map triadicSucc, inferInstance⟩ : FiniteMeasure TriadicOdometer) =
         ⟨haarTriadic, inferInstance⟩ :=
       FiniteMeasure.ext_of_forall_integral_eq fun g => by
