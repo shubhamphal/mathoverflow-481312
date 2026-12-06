@@ -626,7 +626,7 @@ theorem genericPoints_low_borel_and_uniqueErgodicity {X : Type*} [MetricSpace X]
               linarith [abs_sub (g x) (g y), hB x, hB y]⟩
         have hinv : (pν : Measure X).map T = (pν : Measure X) := by
           have _ : IsProbabilityMeasure ((pν : Measure X).map T) :=
-            (Measure.isProbabilityMeasure_map_iff hT.measurable.aemeasurable).2 ‹_›
+            (Measure.isProbabilityMeasure_map_iff hT.measurable.aemeasurable).2 inferInstance
           refine probMeasure_eq_of_integral_eq fun g => ?_
           let gT : C(X, ℝ) := g.comp ⟨T, hT⟩
           rw [integral_map hT.measurable.aemeasurable g.continuous.aestronglyMeasurable]
@@ -3326,7 +3326,7 @@ private theorem empProb_converges (off : ℕ → ℕ) (t : BlockTag)
   rw [hμt_eq]
   have hinv : (plim : Measure Subshift).map shiftMap = (plim : Measure Subshift) := by
     have _ : IsProbabilityMeasure ((plim : Measure Subshift).map shiftMap) :=
-      (Measure.isProbabilityMeasure_map_iff shiftMap_continuous.measurable.aemeasurable).2 ‹_›
+      isProbabilityMeasure_map shiftMap_continuous.measurable.aemeasurable
     refine probMeasure_eq_of_integral_eq fun g => ?_
     let gT : C(Subshift, ℝ) := g.comp ⟨shiftMap, shiftMap_continuous⟩
     rw [integral_map shiftMap_continuous.measurable.aemeasurable g.continuous.aestronglyMeasurable]
