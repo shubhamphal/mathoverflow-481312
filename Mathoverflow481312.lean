@@ -3326,7 +3326,7 @@ private theorem empProb_converges (off : ℕ → ℕ) (t : BlockTag)
   rw [hμt_eq]
   have hinv : (plim : Measure Subshift).map shiftMap = (plim : Measure Subshift) := by
     have _ : IsProbabilityMeasure ((plim : Measure Subshift).map shiftMap) :=
-      isProbabilityMeasure_map shiftMap_continuous.measurable.aemeasurable
+      (Measure.isProbabilityMeasure_map_iff shiftMap_continuous.measurable.aemeasurable).2 plim.2
     refine probMeasure_eq_of_integral_eq fun g => ?_
     let gT : C(Subshift, ℝ) := g.comp ⟨shiftMap, shiftMap_continuous⟩
     rw [integral_map shiftMap_continuous.measurable.aemeasurable g.continuous.aestronglyMeasurable]
