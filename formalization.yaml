@@ -1,0 +1,592 @@
+version: "v0.4"
+
+project:
+  name: mathoverflow-481312
+  description: >-
+    Lean 4 formalization answering MathOverflow question 481312 (posed by
+    Dominik Kwietniak, October 2024) in the affirmative: constructs an explicit
+    four-block minimal Cantor subshift (Subshift, shiftMap) with block lengths
+    p_k = 2^(k^2 + 4*k + 1) and a shift-invariant Borel probability measure mu
+    whose set of Birkhoff-generic points genericPoints shiftMap mu coincides
+    with the three-branch grand orbit of an explicit point omegaPoint and is
+    therefore a true F_sigma set (F_sigma and not G_delta, of invariant measure
+    zero and non-ergodic). Also formalizes the universal F_sigma_delta upper
+    bound, the Oxtoby-Baire G_delta dichotomy and low-level Borel equivalences,
+    a self-contained proof of Birkhoff's pointwise ergodic theorem via Garsia's
+    maximal ergodic lemma, single-observable genericity with three-point
+    spectrum {alphaInf, 1/2, 1 - alphaInf} and full Choquet simplex
+    {(1 - t) muA + t muB}, an invertible minimal homeomorphism strengthening
+    whose generic set is two disjoint Z-orbits, and a coprime-period triadic
+    odometer product strengthening whose generic set is a true F_sigma set of
+    exact continuum cardinality.
+  authors:
+    - Shubham Milind Phal
+    - Gemini (Google DeepMind)
+  license: Apache-2.0
+  responsible_maintainers:
+    - Shubham Milind Phal
+
+classification:
+  arxiv:
+    - math.DS
+    - math.PR
+  msc2020:
+    - "28A05"
+    - "37A05"
+    - "37B05"
+    - "37B10"
+    - "54H05"
+
+sources:
+  - type: forum
+    title: "Borel complexity of the set of generic points for an invariant measure in a minimal system"
+    authors:
+      - Dominik Kwietniak
+    location: "https://mathoverflow.net/questions/481312"
+    relationship: background
+    note: >-
+      MathOverflow question 481312 (asked October 26, 2024) asking whether
+      there exists a minimal dynamical system on a compact metric space and an
+      invariant Borel probability measure whose set of generic points is a true
+      F_sigma set (that is, F_sigma and not G_delta).
+    license: CC-BY-SA-4.0
+    author_endorsement: not-contacted
+  - type: original-proof
+    title: "Borel Complexity of Sets of Generic Points for Invariant Measures in Minimal Systems"
+    authors:
+      - Shubham Milind Phal
+      - Gemini (Google DeepMind)
+    location: "paper/mathoverflow_481312.pdf"
+    relationship: other
+    note: >-
+      Self-contained 28-page companion paper bundled at
+      paper/mathoverflow_481312.tex and paper/mathoverflow_481312.pdf with
+      complete proofs of all results, line-anchored correspondence to all 90
+      public declarations in Mathoverflow481312.lean, and candid discussion of
+      the remaining open question for ergodic measures and higher Borel classes
+      (Remark 1.6).
+    license: Apache-2.0
+    author_endorsement: participated
+
+status:
+  completeness: complete
+  sorry_count: 0
+  axiom_count: 0
+  axioms: []
+
+automation:
+  category: ai-generated
+  tools:
+    - name: Gemini (Google DeepMind)
+      role: proof-generation
+  human_review: true
+
+fidelity:
+  level: exact
+  divergences: ""
+
+review:
+  reviewed: true
+  reviewers:
+    - Shubham Milind Phal
+  methodology: >-
+    Verified from a clean checkout under Lean v4.35.0-rc2 (pinned Mathlib4
+    v4.35.0-rc2) at default 200,000 heartbeats with zero warnings under the
+    full mathlibStandardSet linter suite, strict standard-axiom audit
+    (propext, Classical.choice, Quot.sound only; zero sorry, custom axioms,
+    decide, native_decide, or heartbeat overrides), official Lean comparator
+    check on Challenge vs Solution covering all 38 exported theorems, and
+    line-by-line audit of all 52 public definitions and 38 theorem statements
+    against paper/mathoverflow_481312.pdf.
+
+alignment:
+  definitions:
+    - name: Mathoverflow481312.IsMinimalSystem
+      file: Mathoverflow481312.lean
+      line: 14
+      kind: def
+      source_ref: "Section 1.1"
+    - name: Mathoverflow481312.genericPoints
+      file: Mathoverflow481312.lean
+      line: 18
+      kind: def
+      source_ref: "Section 1.1"
+    - name: Mathoverflow481312.IsFSigma
+      file: Mathoverflow481312.lean
+      line: 24
+      kind: def
+      source_ref: "Section 1.1"
+    - name: Mathoverflow481312.IsFSigmaDelta
+      file: Mathoverflow481312.lean
+      line: 29
+      kind: def
+      source_ref: "Section 1.1"
+    - name: Mathoverflow481312.IsInvariantProb
+      file: Mathoverflow481312.lean
+      line: 33
+      kind: def
+      source_ref: "Section 1.1"
+    - name: Mathoverflow481312.BlockTag
+      file: Mathoverflow481312.lean
+      line: 1549
+      kind: inductive
+      source_ref: "Section 3.1"
+    - name: Mathoverflow481312.multParam
+      file: Mathoverflow481312.lean
+      line: 1556
+      kind: def
+      source_ref: "Section 3.1"
+    - name: Mathoverflow481312.blockLen
+      file: Mathoverflow481312.lean
+      line: 1559
+      kind: def
+      source_ref: "Section 3.1"
+    - name: Mathoverflow481312.childTag
+      file: Mathoverflow481312.lean
+      line: 1564
+      kind: def
+      source_ref: "Section 3.1"
+    - name: Mathoverflow481312.blockSym
+      file: Mathoverflow481312.lean
+      line: 1582
+      kind: def
+      source_ref: "Section 3.1"
+    - name: Mathoverflow481312.rawShift
+      file: Mathoverflow481312.lean
+      line: 1590
+      kind: def
+      source_ref: "Section 3.1"
+    - name: Mathoverflow481312.omegaStar
+      file: Mathoverflow481312.lean
+      line: 1593
+      kind: def
+      source_ref: "Section 3.1"
+    - name: Mathoverflow481312.branchSeqA
+      file: Mathoverflow481312.lean
+      line: 1597
+      kind: def
+      source_ref: "Section 3.1"
+    - name: Mathoverflow481312.branchSeqB
+      file: Mathoverflow481312.lean
+      line: 1602
+      kind: def
+      source_ref: "Section 3.1"
+    - name: Mathoverflow481312.subshiftSet
+      file: Mathoverflow481312.lean
+      line: 1606
+      kind: def
+      source_ref: "Section 3.1"
+    - name: Mathoverflow481312.Subshift
+      file: Mathoverflow481312.lean
+      line: 1610
+      kind: abbrev
+      source_ref: "Section 3.1"
+    - name: Mathoverflow481312.shiftMap
+      file: Mathoverflow481312.lean
+      line: 1622
+      kind: def
+      source_ref: "Section 3.1"
+    - name: Mathoverflow481312.omegaPoint
+      file: Mathoverflow481312.lean
+      line: 1629
+      kind: def
+      source_ref: "Section 3.1"
+    - name: Mathoverflow481312.onesIn
+      file: Mathoverflow481312.lean
+      line: 2121
+      kind: def
+      source_ref: "Section 3.2"
+    - name: Mathoverflow481312.blockOnes
+      file: Mathoverflow481312.lean
+      line: 2125
+      kind: def
+      source_ref: "Section 3.2"
+    - name: Mathoverflow481312.alphaSeq
+      file: Mathoverflow481312.lean
+      line: 2273
+      kind: def
+      source_ref: "Section 3.2"
+    - name: Mathoverflow481312.alphaInf
+      file: Mathoverflow481312.lean
+      line: 2986
+      kind: def
+      source_ref: "Proposition 3.2"
+    - name: Mathoverflow481312.empMeasureA
+      file: Mathoverflow481312.lean
+      line: 2989
+      kind: def
+      source_ref: "Section 3.2"
+    - name: Mathoverflow481312.empMeasureB
+      file: Mathoverflow481312.lean
+      line: 2995
+      kind: def
+      source_ref: "Section 3.2"
+    - name: Mathoverflow481312.muA
+      file: Mathoverflow481312.lean
+      line: 3013
+      kind: def
+      source_ref: "Section 3.2"
+    - name: Mathoverflow481312.muB
+      file: Mathoverflow481312.lean
+      line: 3020
+      kind: def
+      source_ref: "Section 3.2"
+    - name: Mathoverflow481312.convexMix
+      file: Mathoverflow481312.lean
+      line: 3027
+      kind: def
+      source_ref: "Section 3.2"
+    - name: Mathoverflow481312.mu
+      file: Mathoverflow481312.lean
+      line: 3032
+      kind: def
+      source_ref: "Section 3.2"
+    - name: Mathoverflow481312.oneObs
+      file: Mathoverflow481312.lean
+      line: 3035
+      kind: def
+      source_ref: "Section 3.2"
+    - name: Mathoverflow481312.branchPointA
+      file: Mathoverflow481312.lean
+      line: 4812
+      kind: def
+      source_ref: "Section 4.3"
+    - name: Mathoverflow481312.branchPointB
+      file: Mathoverflow481312.lean
+      line: 4815
+      kind: def
+      source_ref: "Section 4.3"
+    - name: Mathoverflow481312.grandOrbit
+      file: Mathoverflow481312.lean
+      line: 4818
+      kind: def
+      source_ref: "Theorem 4.4"
+    - name: Mathoverflow481312.twoSidedSet
+      file: Mathoverflow481312.lean
+      line: 6845
+      kind: def
+      source_ref: "Section 6.1"
+    - name: Mathoverflow481312.TwoSidedSubshift
+      file: Mathoverflow481312.lean
+      line: 6849
+      kind: abbrev
+      source_ref: "Section 6.1"
+    - name: Mathoverflow481312.twoSidedShift
+      file: Mathoverflow481312.lean
+      line: 6870
+      kind: def
+      source_ref: "Section 6.1"
+    - name: Mathoverflow481312.projPlus
+      file: Mathoverflow481312.lean
+      line: 6887
+      kind: def
+      source_ref: "Section 6.1"
+    - name: Mathoverflow481312.biOrbit
+      file: Mathoverflow481312.lean
+      line: 6890
+      kind: def
+      source_ref: "Section 6.1"
+    - name: Mathoverflow481312.biSeqA
+      file: Mathoverflow481312.lean
+      line: 6896
+      kind: def
+      source_ref: "Section 6.1"
+    - name: Mathoverflow481312.biSeqB
+      file: Mathoverflow481312.lean
+      line: 6901
+      kind: def
+      source_ref: "Section 6.1"
+    - name: Mathoverflow481312.biOmegaA
+      file: Mathoverflow481312.lean
+      line: 6942
+      kind: def
+      source_ref: "Section 6.1"
+    - name: Mathoverflow481312.biOmegaB
+      file: Mathoverflow481312.lean
+      line: 6945
+      kind: def
+      source_ref: "Section 6.1"
+    - name: Mathoverflow481312.empTwoSided
+      file: Mathoverflow481312.lean
+      line: 6948
+      kind: def
+      source_ref: "Section 6.1"
+    - name: Mathoverflow481312.muTwoSided
+      file: Mathoverflow481312.lean
+      line: 6966
+      kind: def
+      source_ref: "Section 6.1"
+    - name: Mathoverflow481312.triadicSet
+      file: Mathoverflow481312.lean
+      line: 8052
+      kind: def
+      source_ref: "Section 6.2"
+    - name: Mathoverflow481312.TriadicOdometer
+      file: Mathoverflow481312.lean
+      line: 8056
+      kind: abbrev
+      source_ref: "Section 6.2"
+    - name: Mathoverflow481312.triadicZero
+      file: Mathoverflow481312.lean
+      line: 8067
+      kind: def
+      source_ref: "Section 6.2"
+    - name: Mathoverflow481312.triadicSucc
+      file: Mathoverflow481312.lean
+      line: 8079
+      kind: def
+      source_ref: "Section 6.2"
+    - name: Mathoverflow481312.cantorToTriadic
+      file: Mathoverflow481312.lean
+      line: 8102
+      kind: def
+      source_ref: "Section 6.2"
+    - name: Mathoverflow481312.empTriadic
+      file: Mathoverflow481312.lean
+      line: 8107
+      kind: def
+      source_ref: "Section 6.2"
+    - name: Mathoverflow481312.haarTriadic
+      file: Mathoverflow481312.lean
+      line: 8122
+      kind: def
+      source_ref: "Section 6.2"
+    - name: Mathoverflow481312.prodShift
+      file: Mathoverflow481312.lean
+      line: 8129
+      kind: def
+      source_ref: "Section 6.2"
+    - name: Mathoverflow481312.prodMu
+      file: Mathoverflow481312.lean
+      line: 8134
+      kind: def
+      source_ref: "Section 6.2"
+  statements:
+    - name: Mathoverflow481312.genericPoints_shift_iff
+      file: Mathoverflow481312.lean
+      line: 104
+      kind: theorem
+      source_ref: "Lemma 2.1"
+      role: lemma
+    - name: Mathoverflow481312.genericPoints_isFSigmaDelta
+      file: Mathoverflow481312.lean
+      line: 352
+      kind: theorem
+      source_ref: "Proposition 2.3"
+      role: main
+    - name: Mathoverflow481312.genericPoints_isGDelta_iff
+      file: Mathoverflow481312.lean
+      line: 402
+      kind: theorem
+      source_ref: "Proposition 2.4"
+      role: main
+    - name: Mathoverflow481312.genericPoints_low_borel_and_uniqueErgodicity
+      file: Mathoverflow481312.lean
+      line: 500
+      kind: theorem
+      source_ref: "Proposition 2.5"
+      role: main
+    - name: Mathoverflow481312.genericPoints_isFSigma_not_isGDelta_structure
+      file: Mathoverflow481312.lean
+      line: 672
+      kind: theorem
+      source_ref: "Corollary 2.6"
+      role: main
+    - name: Mathoverflow481312.ergodic_ae_mem_genericPoints
+      file: Mathoverflow481312.lean
+      line: 1246
+      kind: theorem
+      source_ref: "Proposition 2.8"
+      role: main
+    - name: Mathoverflow481312.rawShift_mem_subshiftSet
+      file: Mathoverflow481312.lean
+      line: 1613
+      kind: theorem
+      source_ref: "Section 3.1"
+      role: lemma
+    - name: Mathoverflow481312.shiftMap_continuous
+      file: Mathoverflow481312.lean
+      line: 1625
+      kind: theorem
+      source_ref: "Section 3.1"
+      role: lemma
+    - name: Mathoverflow481312.subshift_compactSpace
+      file: Mathoverflow481312.lean
+      line: 1632
+      kind: theorem
+      source_ref: "Section 3.1"
+      role: lemma
+    - name: Mathoverflow481312.shiftMap_isMinimal
+      file: Mathoverflow481312.lean
+      line: 2046
+      kind: theorem
+      source_ref: "Proposition 3.1"
+      role: main
+    - name: Mathoverflow481312.empMeasureA_isProb
+      file: Mathoverflow481312.lean
+      line: 3001
+      kind: theorem
+      source_ref: "Section 3.2"
+      role: lemma
+    - name: Mathoverflow481312.empMeasureB_isProb
+      file: Mathoverflow481312.lean
+      line: 3007
+      kind: theorem
+      source_ref: "Section 3.2"
+      role: lemma
+    - name: Mathoverflow481312.alphaInf_properties
+      file: Mathoverflow481312.lean
+      line: 3047
+      kind: theorem
+      source_ref: "Section 3.2"
+      role: main
+    - name: Mathoverflow481312.convexMix_invariant_and_oneObs
+      file: Mathoverflow481312.lean
+      line: 3383
+      kind: theorem
+      source_ref: "Proposition 3.5"
+      role: main
+    - name: Mathoverflow481312.omegaPoint_mem_genericPoints_mu
+      file: Mathoverflow481312.lean
+      line: 3725
+      kind: theorem
+      source_ref: "Proposition 3.6"
+      role: main
+    - name: Mathoverflow481312.branchSeqA_mem_subshiftSet
+      file: Mathoverflow481312.lean
+      line: 4802
+      kind: theorem
+      source_ref: "Section 4.3"
+      role: lemma
+    - name: Mathoverflow481312.branchSeqB_mem_subshiftSet
+      file: Mathoverflow481312.lean
+      line: 4806
+      kind: theorem
+      source_ref: "Section 4.3"
+      role: lemma
+    - name: Mathoverflow481312.genericPoints_mu_exact
+      file: Mathoverflow481312.lean
+      line: 5193
+      kind: theorem
+      source_ref: "Theorem 4.4"
+      role: main
+    - name: Mathoverflow481312.genericPoints_mu_fsigma_not_gdelta
+      file: Mathoverflow481312.lean
+      line: 5435
+      kind: theorem
+      source_ref: "Corollary 4.6"
+      role: main
+    - name: Mathoverflow481312.exists_minimal_genericPoints_isFSigma_not_isGDelta
+      file: Mathoverflow481312.lean
+      line: 5484
+      kind: theorem
+      source_ref: "Corollary 4.6"
+      role: main
+    - name: Mathoverflow481312.birkhoff_oneObs_spectrum_and_genericPoints
+      file: Mathoverflow481312.lean
+      line: 6175
+      kind: theorem
+      source_ref: "Theorem 5.3"
+      role: main
+    - name: Mathoverflow481312.choquet_simplex_and_genericPoints_dichotomy
+      file: Mathoverflow481312.lean
+      line: 6596
+      kind: theorem
+      source_ref: "Theorem 5.4"
+      role: main
+    - name: Mathoverflow481312.twoSidedShift_mem
+      file: Mathoverflow481312.lean
+      line: 6852
+      kind: theorem
+      source_ref: "Section 6.1"
+      role: lemma
+    - name: Mathoverflow481312.twoSidedUnshift_mem
+      file: Mathoverflow481312.lean
+      line: 6861
+      kind: theorem
+      source_ref: "Section 6.1"
+      role: lemma
+    - name: Mathoverflow481312.projPlus_mem
+      file: Mathoverflow481312.lean
+      line: 6883
+      kind: theorem
+      source_ref: "Section 6.1"
+      role: lemma
+    - name: Mathoverflow481312.biSeqA_mem_twoSidedSet
+      file: Mathoverflow481312.lean
+      line: 6932
+      kind: theorem
+      source_ref: "Section 6.1"
+      role: lemma
+    - name: Mathoverflow481312.biSeqB_mem_twoSidedSet
+      file: Mathoverflow481312.lean
+      line: 6937
+      kind: theorem
+      source_ref: "Section 6.1"
+      role: lemma
+    - name: Mathoverflow481312.empTwoSided_isProb
+      file: Mathoverflow481312.lean
+      line: 6955
+      kind: theorem
+      source_ref: "Section 6.1"
+      role: lemma
+    - name: Mathoverflow481312.twoSided_invertible_minimal_fsigma_not_gdelta
+      file: Mathoverflow481312.lean
+      line: 8017
+      kind: theorem
+      source_ref: "Theorem 6.1"
+      role: main
+    - name: Mathoverflow481312.exists_minimal_homeomorph_genericPoints_isFSigma_not_isGDelta
+      file: Mathoverflow481312.lean
+      line: 8040
+      kind: theorem
+      source_ref: "Theorem 6.1"
+      role: main
+    - name: Mathoverflow481312.triadicPow_pos
+      file: Mathoverflow481312.lean
+      line: 8059
+      kind: theorem
+      source_ref: "Section 6.2"
+      role: lemma
+    - name: Mathoverflow481312.triadicZero_mem
+      file: Mathoverflow481312.lean
+      line: 8062
+      kind: theorem
+      source_ref: "Section 6.2"
+      role: lemma
+    - name: Mathoverflow481312.triadicSucc_mem
+      file: Mathoverflow481312.lean
+      line: 8071
+      kind: theorem
+      source_ref: "Section 6.2"
+      role: lemma
+    - name: Mathoverflow481312.cantorToTriadic_lt
+      file: Mathoverflow481312.lean
+      line: 8083
+      kind: theorem
+      source_ref: "Section 6.2"
+      role: lemma
+    - name: Mathoverflow481312.cantorToTriadic_mem
+      file: Mathoverflow481312.lean
+      line: 8094
+      kind: theorem
+      source_ref: "Section 6.2"
+      role: lemma
+    - name: Mathoverflow481312.empTriadic_isProb
+      file: Mathoverflow481312.lean
+      line: 8112
+      kind: theorem
+      source_ref: "Section 6.2"
+      role: lemma
+    - name: Mathoverflow481312.product_minimal_continuum_fsigma_not_gdelta
+      file: Mathoverflow481312.lean
+      line: 9170
+      kind: theorem
+      source_ref: "Theorem 6.2"
+      role: main
+    - name: Mathoverflow481312.exists_minimal_uncountable_genericPoints_isFSigma_not_isGDelta
+      file: Mathoverflow481312.lean
+      line: 9327
+      kind: theorem
+      source_ref: "Theorem 6.2"
+      role: main

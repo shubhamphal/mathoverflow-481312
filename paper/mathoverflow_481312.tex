@@ -1,0 +1,1007 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[expansion=false]{microtype}
+\usepackage[textwidth=6.1in,textheight=8.6in,centering]{geometry}
+\usepackage{booktabs,array}
+\usepackage[hidelinks,hypertexnames=false,bookmarks=false]{hyperref}
+
+\raggedbottom
+\numberwithin{equation}{section}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\leandecl}[1]{\texttt{#1}}
+
+\title[Borel Complexity of Generic Points in Minimal Systems]{Borel Complexity of Sets of Generic Points for Invariant Measures in Minimal Systems}
+
+\author{Shubham Milind Phal}
+\author{Gemini (Google DeepMind)}
+
+\subjclass[2020]{Primary 37B05; Secondary 28A05, 37A05, 37B10, 54H05}
+\keywords{Minimal dynamical system, generic points, Birkhoff ergodic theorem, Borel hierarchy, true F-sigma set, Cantor subshift, Choquet simplex, triadic odometer}
+
+\begin{document}
+
+\begin{abstract}
+Let $(X, T)$ be a topological dynamical system on a compact metric space and let $\mu$ be a $T$-invariant Borel probability measure on $X$. The set of generic points for $\mu$, consisting of all $x \in X$ whose Birkhoff averages $N^{-1} \sum_{n=0}^{N-1} f(T^n x)$ converge to $\int_X f \, d\mu$ for every continuous function $f : X \to \mathbb{R}$, is always a Borel set of class $F_{\sigma\delta}$ and, when $(X, T)$ is minimal, is a $G_\delta$ set if and only if it is either empty or equal to $X$. This paper answers affirmatively a question posed by Dominik Kwietniak asking whether there exists a minimal compact metric system $(X, T)$ and a $T$-invariant Borel probability measure $\mu$ whose set of generic points is $F_\sigma$ and not $G_\delta$. An explicit four-block multiscale substitution over $\{0, 1\}$ with multiplicities $m_k = 4^{k+2}$ and block lengths $p_k = 2^{k^2 + 4k + 1}$ generates a minimal uncountable Cantor subshift whose Choquet simplex of invariant Borel probability measures is the closed segment $\{(1 - t)\mu_A + t\mu_B : t \in [0, 1]\}$ joining two distinct ergodic measures of ones-densities $\alpha_\infty \in (3/64, 1/16)$ and $1 - \alpha_\infty$. For the symmetric midpoint measure $\mu = (\mu_A + \mu_B)/2$, the set of generic points coincides exactly with the countably infinite grand orbit of a distinguished chameleon sequence, and is therefore $F_\sigma$, not $G_\delta$, meager, dense, and null for every invariant Borel probability measure, whereas every asymmetric strict convex combination $(1 - t)\mu_A + t\mu_B$ with $t \in (0, 1) \setminus \{1/2\}$ has empty generic set. Passing to the bilateral natural extension produces an invertible minimal Cantor homeomorphism whose generic set is the disjoint union of two injective bilateral integer orbits, hence again $F_\sigma$ and not $G_\delta$. Taking the direct product with the triadic odometer, which preserves minimality because $\gcd(p_k, 3^m) = 1$, yields a minimal compact metric system with an invariant Borel probability measure whose generic set is $F_\sigma$, not $G_\delta$, and of exact continuum cardinality $2^{\aleph_0}$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Main Results}
+
+\subsection{The problem and descriptive context}
+
+Let $X$ be a compact metric space endowed with its Borel $\sigma$-algebra $\mathcal{B}(X)$, and let $T : X \to X$ be a continuous map. A subset $A \subseteq X$ is positively $T$-invariant if $T(A) \subseteq A$, and the topological dynamical system $(X, T)$ is \emph{minimal} (\leandecl{IsMinimalSystem}, \texttt{L14}) if $X$ is the only nonempty closed subset $A \subseteq X$ satisfying $T(A) \subseteq A$. Write $C(X, \mathbb{R})$ for the Banach space of continuous real-valued functions on $X$ under the supremum norm $\|f\|_\infty = \sup_{x \in X} |f(x)|$. For $f \in C(X, \mathbb{R})$, an integer $N \ge 1$, and a point $x \in X$, define the Birkhoff sum and Birkhoff average by
+\begin{equation*}
+S_N f(x) = \sum_{n=0}^{N-1} f(T^n x), \qquad A_N f(x) = \frac{1}{N} \sum_{n=0}^{N-1} f(T^n x). \tag{1.1}
+\end{equation*}
+
+Denote by $\mathcal{M}(X)$ the compact metrizable space of Borel probability measures on $X$ with the weak-star topology, and by $\mathcal{M}_T(X) = \{\mu \in \mathcal{M}(X) : T_* \mu = \mu\}$ the nonempty compact convex subset of $T$-invariant Borel probability measures, where $(T_* \mu)(E) = \mu(T^{-1}(E))$. Following Oxtoby \cite{r8} and Sigmund \cite{r9}, the \emph{set of generic points} of $\mu \in \mathcal{M}(X)$ (\leandecl{genericPoints}, \texttt{L18}) is
+\begin{equation*}
+\mathrm{Gen}(T, \mu) = \left\{x \in X : \lim_{N \to \infty} A_N f(x) = \int_X f \, d\mu \text{ for all } f \in C(X, \mathbb{R})\right\}. \tag{1.2}
+\end{equation*}
+
+Recall the initial multiplicative and additive classes of the Borel hierarchy on a metric space $X$: a set $E \subseteq X$ is $F_\sigma$ (class $\Sigma^0_2$; \leandecl{IsFSigma}, \texttt{L24}) if $E = \bigcup_{n=0}^\infty F_n$ with each $F_n$ closed, $G_\delta$ (class $\Pi^0_2$) if $E = \bigcap_{n=0}^\infty U_n$ with each $U_n$ open, and $F_{\sigma\delta}$ (class $\Pi^0_3$; \leandecl{IsFSigmaDelta}, \texttt{L29}) if $E = \bigcap_{n=0}^\infty E_n$ with each $E_n$ an $F_\sigma$ set. Write \leandecl{IsInvariantProb} (\texttt{L33}) for the joint condition that $\mu$ is a Borel probability measure with $T_* \mu = \mu$. Because $C(X, \mathbb{R})$ is separable whenever $X$ is compact metrizable, quantifying over a countable $\|\cdot\|_\infty$-dense sequence $(f_i)_{i=0}^\infty$ expresses $\mathrm{Gen}(T, \mu)$ as an $F_{\sigma\delta}$ set in complete generality. At the second level of the Borel hierarchy, minimality rules out all nontrivial $G_\delta$ sets of generic points: because $\mathrm{Gen}(T, \mu)$ is completely $T$-invariant ($T^{-1}(\mathrm{Gen}(T, \mu)) = \mathrm{Gen}(T, \mu)$) and every forward orbit in a minimal system is dense, any nonempty $G_\delta$ generic set is dense and comeager, while the pointwise ergodic theorem and an observation going back to Oxtoby \cite{r8} and Denker, Grillenberger, and Sigmund \cite{r3} show that no two distinct invariant probability measures can fail to collapse when $\mathrm{Gen}(T, \mu)$ is $G_\delta$; in fact, in a minimal system $\mathrm{Gen}(T, \mu)$ is $G_\delta$ if and only if $\mathrm{Gen}(T, \mu) = \emptyset$ or $\mathrm{Gen}(T, \mu) = X$, with the latter characterizing unique ergodicity whenever $X \neq \emptyset$ and $\mu \in \mathcal{M}_T(X)$.
+
+On MathOverflow \cite{r7}, Dominik Kwietniak observed (citing joint work with Konrad Deka) that for general non-minimal systems $\mathrm{Gen}(T, \mu)$ can be a true $F_\sigma$ set (that is, an element of $\Sigma^0_2 \setminus \Pi^0_2$), whereas in a minimal system $\mathrm{Gen}(T, \mu)$ is a $G_\delta$ set only in the trivial cases $\mathrm{Gen}(T, \mu) = \emptyset$ and $\mathrm{Gen}(T, \mu) = X$, and asked whether there exists a minimal topological dynamical system $(X, T)$ on a compact metric space and an invariant Borel probability measure $\mu \in \mathcal{M}_T(X)$ such that $\mathrm{Gen}(T, \mu)$ is $F_\sigma$ and not $G_\delta$.
+
+This question sits directly between two contrasting regimes of topological dynamics. In the hyperbolic and specification-like regime, Sigmund \cite{r9} and Gelfert and Kwietniak \cite{r6} proved that every invariant (not necessarily ergodic) probability measure admits a dense set of generic points, and Airey, Jackson, Kwietniak, and Mance \cite{r1} together with Deka, Jackson, Kwietniak, and Mance \cite{r2} proved that for Polish systems with specification properties and more than one invariant probability measure, nonempty sets of generic points achieve the maximal complexity $\Pi^0_3$-complete and hence never fall into $\Sigma^0_2$. In the zero-entropy minimal regime, Williams \cite{r10} and Downarowicz \cite{r4}, \cite{r5} constructed non-uniquely-ergodic Toeplitz minimal subshifts realizing arbitrary nonempty metrizable Choquet simplices of invariant probability measures, showing that minimality coexists with rich non-ergodic invariant structure. Even in a non-uniquely-ergodic Toeplitz or substitution-like minimal subshift, however, producing a true $F_\sigma$ set of generic points requires two competing mechanisms at once:
+\begin{enumerate}
+\item A \emph{positive} mechanism producing at least one point $\omega^* \in \mathrm{Gen}(T, \mu)$ for a measure $\mu \in \mathcal{M}_T(X)$ in a system admitting a second invariant measure $\nu \neq \mu$, while keeping every block of $\omega^*$ syndetically embedded in $\omega^*$ so that the orbit closure is minimal.
+\item A \emph{rigidity} mechanism preventing uncountably many limit sequences in the orbit closure from stitching together alternating prefixes of different ergodic phases so as to remain inside $\mathrm{Gen}(T, \mu)$ without reducing to a countable union of closed sets.
+\end{enumerate}
+
+In typical Toeplitz constructions where two ergodic measures are blended along arbitrary aperiodic skeletons, either a non-ergodic convex combination has no generic points at all or the freedom to perturb high-scale transitions produces a non-$F_\sigma$ generic set. The present paper resolves the tension by introducing a four-block multiscale substitution $\{A_k, B_k, C_k, D_k\}$ in which a single \emph{chameleon} species $C_k$ feeds on a balanced alternating helper species $D_k = (A_{k-1} B_{k-1})^{m_{k-1}}$ to attain exact density $1/2$ across all prefixes, while $C_k$ is injected once into the interior of $A_{k+1}$ and once into the interior of $B_{k+1}$ (forcing minimality) and is immediately flanked by a pure-$B_k$ or pure-$A_k$ \emph{poison block} that destroys the $(2/5, 3/5)$ Birkhoff average at any point whose multiscale alignment fails to stabilize to the grand orbit of $\omega^* = \lim_{k \to \infty} C_k$.
+
+\subsection{Statement of main results}
+
+The first theorem collects the universal low-level Borel classification for generic sets in compact metric systems and in minimal systems, together with the full-measure property for ergodic measures.
+
+\begin{theorem}\textnormal{(General Borel classification and Oxtoby--Baire dichotomy).}
+Let $X$ be a compact metric space with Borel $\sigma$-algebra $\mathcal{B}(X)$, let $T : X \to X$ be continuous, and let $\mu$ be a Borel probability measure on $X$.
+\begin{enumerate}
+\item For every $x \in X$, $T x \in \mathrm{Gen}(T, \mu)$ if and only if $x \in \mathrm{Gen}(T, \mu)$, and $\mathrm{Gen}(T, \mu)$ is an $F_{\sigma\delta}$ set.
+\item If $(X, T)$ is minimal, then $\mathrm{Gen}(T, \mu)$ is a $G_\delta$ set if and only if $\mathrm{Gen}(T, \mu) = \emptyset$ or $\mathrm{Gen}(T, \mu) = X$.
+\item If $(X, T)$ is minimal and $\mu \in \mathcal{M}_T(X)$, then the same dichotomy holds for $\mathrm{Gen}(T, \mu)$ being closed and for $\mathrm{Gen}(T, \mu)$ being open, and $\mathrm{Gen}(T, \mu) = X$ holds if and only if $(X, T)$ is uniquely ergodic with unique invariant probability measure $\mu$ (meaning that when $X \neq \emptyset$, every $\nu \in \mathcal{M}_T(X)$ equals $\mu$).
+\item If $(X, T)$ is minimal and $\mathrm{Gen}(T, \mu)$ is $F_\sigma$ and not $G_\delta$, then $\mathrm{Gen}(T, \mu)$ is nonempty, proper, dense, with empty interior, its complement $X \setminus \mathrm{Gen}(T, \mu)$ is a dense $G_\delta$ set, and for every nonempty open set $U \subseteq X$ the relative intersection $U \cap \mathrm{Gen}(T, \mu)$ is not $G_\delta$ in $X$.
+\item If $\mu \in \mathcal{M}_T(X)$ is ergodic, then $\mu(\mathrm{Gen}(T, \mu)) = 1$.
+\end{enumerate}
+\end{theorem}
+
+The second theorem answers the question of Dominik Kwietniak \cite{r7} in the affirmative via an explicit minimal Cantor subshift over $\{0, 1\}$.
+
+\begin{theorem}\textnormal{(Main theorem: a true $F_\sigma$ generic set in a minimal system).}
+There exists a minimal compact metric dynamical system $(X, T)$ and a $T$-invariant Borel probability measure $\mu \in \mathcal{M}_T(X)$ such that $\mathrm{Gen}(T, \mu)$ is an $F_\sigma$ set and not a $G_\delta$ set. Concretely, on the four-block minimal subshift $(X, T)$ constructed in Section~3, with distinguished chameleon point $\omega^* \in X$, coordinate observable $\varphi = \mathbf{1}_{\{x_0 = 1\}} \in C(X, \mathbb{R})$, and symmetric invariant probability measure $\mu = (\mu_A + \mu_B)/2 \in \mathcal{M}_T(X)$:
+\begin{enumerate}
+\item The generic set $\mathrm{Gen}(T, \mu)$ coincides both with the grand orbit
+\end{enumerate}
+\begin{equation*}
+\mathcal{O}_{\mathrm{gr}}(T, \omega^*) = \left\{x \in X : \exists a, b \in \mathbb{N},\; T^a x = T^b \omega^*\right\} \tag{1.3}
+\end{equation*}
+
+and with the eventual single-observable window set
+\begin{equation*}
+W_{2/5, 3/5} = \left\{x \in X : \exists K \in \mathbb{N},\; \forall N \ge K,\; \frac{2}{5} < A_N \varphi(x) < \frac{3}{5}\right\}. \tag{1.4}
+\end{equation*}
+\begin{enumerate}
+\item The set $\mathrm{Gen}(T, \mu)$ partitions into three pairwise disjoint countably infinite injective branches:
+\end{enumerate}
+\begin{equation*}
+\mathrm{Gen}(T, \mu) = \{T^r \omega^* : r \ge 0\} \sqcup \{u^A_s : s \ge 1\} \sqcup \{u^B_s : s \ge 1\}, \tag{1.5}
+\end{equation*}
+
+where $T(u^A_{s+1}) = u^A_s$, $T(u^B_{s+1}) = u^B_s$, $u^A_0 = u^B_0 = \omega^*$, and $T^{-1}(\{\omega^*\}) = \{u^A_1, u^B_1\}$ with $u^A_1 \neq u^B_1$.
+\begin{enumerate}
+\item Consequently, $\mathrm{Gen}(T, \mu)$ is countably infinite, $F_\sigma$, not $G_\delta$, and satisfies $\nu(\mathrm{Gen}(T, \mu)) = 0$ for every $\nu \in \mathcal{M}_T(X)$; in particular, $\mu$ is not ergodic.
+\end{enumerate}
+\end{theorem}
+
+The third theorem determines the complete Birkhoff limit spectrum of $\varphi$, the full Choquet simplex $\mathcal{M}_T(X)$, and the generic-point regime for every invariant probability measure on $(X, T)$.
+
+\begin{theorem}\textnormal{(Single-observable genericity, three-point spectrum, and Choquet simplex).}
+Let $(X, T)$ be the four-block minimal subshift of Section~3, and set
+\begin{equation*}
+\alpha_\infty = \frac{1}{2}\left(1 - \prod_{j=0}^\infty \left(1 - \frac{3}{2 \cdot 4^{j+2}}\right)\right) \in \left(\frac{3}{64}, \frac{1}{16}\right). \tag{1.6}
+\end{equation*}
+\begin{enumerate}
+\item The observable $\varphi = \mathbf{1}_{\{x_0 = 1\}}$ characterizes genericity for $\mu_A$, $\mu_B$, and $\mu$ simultaneously:
+\end{enumerate}
+\begin{equation*}
+\mathrm{Gen}(T, \mu_A) = \left\{x \in X : \lim_{N \to \infty} A_N \varphi(x) = \alpha_\infty\right\}, \tag{1.7}
+\end{equation*}
+\begin{equation*}
+\mathrm{Gen}(T, \mu_B) = \left\{x \in X : \lim_{N \to \infty} A_N \varphi(x) = 1 - \alpha_\infty\right\}, \tag{1.8}
+\end{equation*}
+\begin{equation*}
+\mathrm{Gen}(T, \mu) = \left\{x \in X : \lim_{N \to \infty} A_N \varphi(x) = \frac{1}{2}\right\}, \tag{1.9}
+\end{equation*}
+
+and the set of all convergent Birkhoff limits of $\varphi$ on $X$ is strictly the three-point set
+\begin{equation*}
+\left\{c \in \mathbb{R} : \exists x \in X,\; \lim_{N \to \infty} A_N \varphi(x) = c\right\} = \left\{\alpha_\infty, \frac{1}{2}, 1 - \alpha_\infty\right\}. \tag{1.10}
+\end{equation*}
+\begin{enumerate}
+\item The Choquet simplex $\mathcal{M}_T(X)$ consists precisely of the measures $\mu_t = (1 - t)\mu_A + t\mu_B$ for $t \in [0, 1]$, with unique parameter $t \in [0, 1]$ and $\int_X \varphi \, d\mu_t = (1 - t)\alpha_\infty + t(1 - \alpha_\infty)$. The measures $\mu_A$ and $\mu_B$ are ergodic and are the sole ergodic Borel probability measures on $(X, T)$.
+\item For every $t \in (0, 1) \setminus \{1/2\}$, one has $\mathrm{Gen}(T, \mu_t) = \emptyset$. For the extreme points, $\mu_A(\mathrm{Gen}(T, \mu_A)) = \mu_B(\mathrm{Gen}(T, \mu_B)) = 1$ and $\mu_B(\mathrm{Gen}(T, \mu_A)) = \mu_A(\mathrm{Gen}(T, \mu_B)) = 0$; both $\mathrm{Gen}(T, \mu_A)$ and $\mathrm{Gen}(T, \mu_B)$ (as well as $X$ itself) are uncountable and not $G_\delta$.
+\end{enumerate}
+\end{theorem}
+
+Because the one-sided shift $T : X \to X$ is two-to-one over $\omega^*$, and because many authors define minimal flows via homeomorphisms, the fourth theorem lifts the phenomenon to an invertible minimal compact metric system.
+
+\begin{theorem}\textnormal{(Invertible minimal homeomorphism strengthening).}
+Let $\widehat{X} \subseteq \{0, 1\}^{\mathbb{Z}}$ be the bilateral natural extension of $(X, T)$, equipped with the two-sided shift homeomorphism $\widehat{T} : \widehat{X} \to \widehat{X}$ and canonical factor map $\pi : \widehat{X} \to X$, $\pi(y)(n) = y(n)$ for $n \in \mathbb{N}$. Then $(\widehat{X}, \widehat{T})$ is a minimal compact metric homeomorphism admitting a $\widehat{T}$-invariant Borel probability measure $\widehat{\mu} \in \mathcal{M}_{\widehat{T}}(\widehat{X})$ with $\pi_* \widehat{\mu} = \mu$ such that
+\begin{equation*}
+\mathrm{Gen}(\widehat{T}, \widehat{\mu}) = \pi^{-1}(\mathrm{Gen}(T, \mu)) = \{\widehat{T}^k \widehat{\omega}^A : k \in \mathbb{Z}\} \sqcup \{\widehat{T}^k \widehat{\omega}^B : k \in \mathbb{Z}\}, \tag{1.11}
+\end{equation*}
+
+where $\widehat{\omega}^A, \widehat{\omega}^B \in \pi^{-1}(\{\omega^*\})$ extend $\omega^*$ along the $A$-branch and $B$-branch respectively and the two orbit maps $k \mapsto \widehat{T}^k \widehat{\omega}^A$ and $k \mapsto \widehat{T}^k \widehat{\omega}^B$ are injective with disjoint ranges. In particular, $\mathrm{Gen}(\widehat{T}, \widehat{\mu})$ is countably infinite, $F_\sigma$, not $G_\delta$, and $\widehat{\mu}$-null, and $\widehat{\mu}$ is not ergodic.
+\end{theorem}
+
+Finally, a countable set in a metric space is automatically $F_\sigma$, so one naturally asks whether a minimal system can also possess an \emph{uncountable} true $F_\sigma$ set of generic points. The fifth theorem constructs an explicit minimal product with exact continuum cardinality $2^{\aleph_0}$.
+
+\begin{theorem}\textnormal{(Uncountable continuum-cardinality strengthening).}
+Let $(\mathbb{Z}_3, S)$ denote the triadic odometer (addition of $1$ on the compact group of $3$-adic integers) with its unique $S$-invariant Haar Borel probability measure $\lambda_3$. On the compact metric space $X \times \mathbb{Z}_3$, the product map $T \times S$ is continuous and minimal, the product measure $\mu \times \lambda_3$ is $(T \times S)$-invariant, and
+\begin{equation*}
+\mathrm{Gen}(T \times S, \mu \times \lambda_3) = \mathrm{Gen}(T, \mu) \times \mathbb{Z}_3. \tag{1.12}
+\end{equation*}
+
+Consequently, $\mathrm{Gen}(T \times S, \mu \times \lambda_3)$ is $F_\sigma$, not $G_\delta$, uncountable, of exact continuum cardinality $2^{\aleph_0}$ (admitting explicit injections $\{0, 1\}^{\mathbb{N}} \hookrightarrow \mathrm{Gen}(T \times S, \mu \times \lambda_3)$ and $\mathrm{Gen}(T \times S, \mu \times \lambda_3) \hookrightarrow \{0, 1\}^{\mathbb{N}}$), and $(\mu \times \lambda_3)$-null, with $\mu \times \lambda_3$ non-ergodic.
+\end{theorem}
+
+\begin{remark}\textnormal{(Open problem for ergodic measures and higher Borel classes).}
+In all three minimal systems $(X, T, \mu)$, $(\widehat{X}, \widehat{T}, \widehat{\mu})$, and $(X \times \mathbb{Z}_3, T \times S, \mu \times \lambda_3)$ established in Theorems~1.2, 1.4, and 1.5, the invariant probability measure is non-ergodic (a symmetric $(1/2, 1/2)$ convex combination of two distinct ergodic components) and assigns measure $0$ to its true $F_\sigma$ generic set. Whether there exists a minimal compact metric system $(Y, R)$ and an \emph{ergodic} Borel probability measure $\rho \in \mathcal{M}_R(Y)$ (necessarily satisfying $\rho(\mathrm{Gen}(R, \rho)) = 1$ by Theorem~1.1(5)) such that $\mathrm{Gen}(R, \rho)$ belongs to $\Sigma^0_2 \setminus \Pi^0_2$ is not addressed by the present construction and remains an intriguing open problem. For an ergodic measure, any $F_\sigma$ representation $\mathrm{Gen}(R, \rho) = \bigcup_{n=0}^\infty F_n$ must contain a closed piece $F_n$ of strictly positive $\rho$-measure yet empty interior, precluding any countable-orbit or measure-zero product mechanism; compare the ergodic generic-point theory in \cite{r1}, \cite{r2}, and \cite{r6} as well as the minimal simplex realizations of \cite{r4}, \cite{r5}, and \cite{r10}. Likewise, determining whether $\mathrm{Gen}(T, \mu_A)$ and $\mathrm{Gen}(T, \mu_B)$ in Theorem~1.3 are $\Pi^0_3$-complete (rather than merely in $\Pi^0_3 \setminus \Pi^0_2$) is an interesting descriptive companion question.
+\end{remark}
+
+\subsection{Organization and verification architecture}
+
+Every definition and theorem in this paper has been machine-checked in Lean 4 on top of Mathlib without custom assumptions, inside the namespace \texttt{Mathoverflow481312}; inline line anchors in Sections~2 through 6 track all $90$ public declarations ($52$ definitions and types together with $38$ theorems) in strictly ascending source order. Section~2 proves Theorem~1.1 (the declarations \leandecl{genericPoints\_\allowbreak{}shift\_\allowbreak{}iff}, \leandecl{genericPoints\_\allowbreak{}isFSigmaDelta}, and \leandecl{genericPoints\_\allowbreak{}isGDelta\_\allowbreak{}iff}, along with the low-level equivalence \leandecl{genericPoints\_\allowbreak{}low\_\allowbreak{}borel\_\allowbreak{}and\_\allowbreak{}uniqueErgodicity}, the Baire structure corollary \leandecl{genericPoints\_\allowbreak{}isFSigma\_\allowbreak{}not\_\allowbreak{}isGDelta\_\allowbreak{}structure}, and \leandecl{ergodic\_\allowbreak{}ae\_\allowbreak{}mem\_\allowbreak{}genericPoints}), including a self-contained proof of Garsia's maximal ergodic lemma and Birkhoff's pointwise ergodic theorem. Section~3 constructs the four-block minimal subshift (\leandecl{Subshift}, \leandecl{shiftMap}, and \leandecl{shiftMap\_\allowbreak{}isMinimal}), derives the density product formula and rational bounds (\leandecl{alphaInf\_\allowbreak{}properties}), defines the invariant family $\mu_t$ via \leandecl{convexMix\_\allowbreak{}invariant\_\allowbreak{}and\_\allowbreak{}oneObs}, and establishes $\omega^* \in \mathrm{Gen}(T, \mu)$ in \leandecl{omegaPoint\_\allowbreak{}mem\_\allowbreak{}genericPoints\_\allowbreak{}mu}. Section~4 develops coherent multiscale three-block alignments and the five-rule escape lemma establishing Theorem~1.2 (see \leandecl{genericPoints\_\allowbreak{}mu\_\allowbreak{}exact}, the descriptive theorem \leandecl{genericPoints\_\allowbreak{}mu\_\allowbreak{}fsigma\_\allowbreak{}not\_\allowbreak{}gdelta}, and the main existence theorem \leandecl{exists\_\allowbreak{}minimal\_\allowbreak{}genericPoints\_\allowbreak{}isFSigma\_\allowbreak{}not\_\allowbreak{}isGDelta}). Section~5 proves Theorem~1.3 via the spectrum theorem \leandecl{birkhoff\_\allowbreak{}oneObs\_\allowbreak{}spectrum\_\allowbreak{}and\_\allowbreak{}genericPoints} alongside the full simplex classification \leandecl{choquet\_\allowbreak{}simplex\_\allowbreak{}and\_\allowbreak{}genericPoints\_\allowbreak{}dichotomy}. Finally, Section~6 constructs the bilateral extension for Theorem~1.4 in \leandecl{twoSided\_\allowbreak{}invertible\_\allowbreak{}minimal\_\allowbreak{}fsigma\_\allowbreak{}not\_\allowbreak{}gdelta} paired with the existence theorem \leandecl{exists\_\allowbreak{}minimal\_\allowbreak{}homeomorph\_\allowbreak{}genericPoints\_\allowbreak{}isFSigma\_\allowbreak{}not\_\allowbreak{}isGDelta}, and the triadic odometer product proving Theorem~1.5 in \leandecl{product\_\allowbreak{}minimal\_\allowbreak{}continuum\_\allowbreak{}fsigma\_\allowbreak{}not\_\allowbreak{}gdelta} paired with the main continuum theorem \leandecl{exists\_\allowbreak{}minimal\_\allowbreak{}uncountable\_\allowbreak{}genericPoints\_\allowbreak{}isFSigma\_\allowbreak{}not\_\allowbreak{}isGDelta}.
+
+\section{Universal Upper Bound, Oxtoby--Baire Dichotomy, and Pointwise Ergodicity}
+
+Throughout this section, $X$ is a compact metric space with Borel $\sigma$-algebra $\mathcal{B}(X)$ and $T : X \to X$ is continuous. For a set $E \subseteq X$, completeness of $T$-invariance means $T^{-1}(E) = E$.
+
+\subsection{Shift invariance and the universal $F_{\sigma\delta}$ bound}
+
+\begin{lemma}\textnormal{(Complete shift invariance; \leandecl{genericPoints\_\allowbreak{}shift\_\allowbreak{}iff}, \texttt{L104}).}
+For any compact topological space $X$, any map $T : X \to X$, any Borel measure $\mu$ on $X$, and any $x \in X$, one has $T x \in \mathrm{Gen}(T, \mu)$ if and only if $x \in \mathrm{Gen}(T, \mu)$.
+\end{lemma}
+
+\begin{proof}
+Let $f \in C(X, \mathbb{R})$. Since $X$ is compact, $B = \sup_{y \in X} |f(y)| < \infty$. For every integer $N \ge 1$, telescoping the Birkhoff sums of $x$ and $T x$ yields
+\begin{equation*}
+S_N f(T x) - S_N f(x) = \sum_{n=0}^{N-1} f(T^{n+1} x) - \sum_{n=0}^{N-1} f(T^n x) = f(T^N x) - f(x), \tag{2.1}
+\end{equation*}
+
+and hence
+\begin{equation*}
+\left|A_N f(T x) - A_N f(x)\right| = \frac{|f(T^N x) - f(x)|}{N} \le \frac{2 B}{N} \longrightarrow 0 \qquad (N \to \infty). \tag{2.2}
+\end{equation*}
+
+Therefore $A_N f(T x) \to \int_X f \, d\mu$ if and only if $A_N f(x) \to \int_X f \, d\mu$. Since $f \in C(X, \mathbb{R})$ is arbitrary, the equivalence follows.
+\end{proof}
+
+\begin{lemma}\textnormal{(Countable dense reduction).}
+Let $(f_i)_{i=0}^\infty$ be a $\|\cdot\|_\infty$-dense sequence in $C(X, \mathbb{R})$ and let $\mu \in \mathcal{M}(X)$. Then
+\begin{equation*}
+\mathrm{Gen}(T, \mu) = \bigcap_{i=0}^\infty \bigcap_{m=0}^\infty \bigcup_{K=0}^\infty \bigcap_{N=K+1}^\infty \left\{x \in X : \left|A_N f_i(x) - \int_X f_i \, d\mu\right| \le \frac{1}{m + 1}\right\}. \tag{2.3}
+\end{equation*}
+\end{lemma}
+
+\begin{proof}
+Denote the right-hand side of (2.3) by $G$. For fixed $i$, membership of a point $x$ in $\bigcap_{m=0}^\infty \bigcup_{K=0}^\infty \bigcap_{N=K+1}^\infty \{y : |A_N f_i(y) - \int_X f_i \, d\mu| \le (m + 1)^{-1}\}$ is directly equivalent to $\lim_{N \to \infty} A_N f_i(x) = \int_X f_i \, d\mu$, so $\mathrm{Gen}(T, \mu) \subseteq G$. Conversely, suppose $x \in G$, let $f \in C(X, \mathbb{R})$, and fix $\varepsilon > 0$. By density, choose $i \in \mathbb{N}$ with $\|f - f_i\|_\infty < \varepsilon / 3$. For every $N \ge 1$, the triangle inequality and the fact that $\mu(X) = 1$ give
+\begin{equation*}
+|A_N f(x) - A_N f_i(x)| \le \frac{1}{N} \sum_{n=0}^{N-1} |f(T^n x) - f_i(T^n x)| \le \|f - f_i\|_\infty < \frac{\varepsilon}{3} \tag{2.4}
+\end{equation*}
+
+and $|\int_X f \, d\mu - \int_X f_i \, d\mu| \le \int_X |f - f_i| \, d\mu \le \|f - f_i\|_\infty < \varepsilon / 3$. Since $A_N f_i(x) \to \int_X f_i \, d\mu$, there exists $N_0 \ge 1$ such that $|A_N f_i(x) - \int_X f_i \, d\mu| < \varepsilon / 3$ for all $N \ge N_0$, whence $|A_N f(x) - \int_X f \, d\mu| < \varepsilon$ for all $N \ge N_0$. Thus $x \in \mathrm{Gen}(T, \mu)$.
+\end{proof}
+
+\begin{proposition}\textnormal{(Universal $F_{\sigma\delta}$ bound; \leandecl{genericPoints\_\allowbreak{}isFSigmaDelta}, \texttt{L352}).}
+For every continuous $T : X \to X$ on a compact metric space $X$ and every $\mu \in \mathcal{M}(X)$, the set $\mathrm{Gen}(T, \mu)$ is $F_{\sigma\delta}$. In particular, $\mathrm{Gen}(T, \mu) \in \mathcal{B}(X)$.
+\end{proposition}
+
+\begin{proof}
+Compact metric spaces are second-countable, so $C(X, \mathbb{R})$ is separable; fix a countable dense sequence $(f_i)_{i=0}^\infty$ (when $C(X, \mathbb{R})$ is nonempty, which is automatic since constant functions belong to $C(X, \mathbb{R})$). Because $T$ and each $f_i$ are continuous, the map $x \mapsto A_N f_i(x)$ is continuous for every $N \ge 1$, so each sublevel set $F_{i,m,N} = \{x \in X : |A_N f_i(x) - \int_X f_i \, d\mu| \le (m + 1)^{-1}\}$ is closed. Hence $C_{i,m,K} = \bigcap_{N=K+1}^\infty F_{i,m,N}$ is closed, and $E_{i,m} = \bigcup_{K=0}^\infty C_{i,m,K}$ is $F_\sigma$. Re-indexing the countable product $\mathbb{N} \times \mathbb{N}$ via a bijection with $\mathbb{N}$, equation (2.3) expresses $\mathrm{Gen}(T, \mu) = \bigcap_{i,m} E_{i,m}$ as a countable intersection of $F_\sigma$ sets.
+\end{proof}
+
+\subsection{The Oxtoby--Baire dichotomy in minimal systems}
+
+Recall two elementary equivalences for minimality of $(X, T)$: first, every forward orbit $\mathcal{O}_+(x) = \{T^n x : n \ge 0\}$ is dense in $X$ (since $\overline{\mathcal{O}_+(x)}$ is nonempty, closed, and satisfies $T(\overline{\mathcal{O}_+(x)}) \subseteq \overline{\mathcal{O}_+(x)}$ by continuity of $T$, so $\overline{\mathcal{O}_+(x)} = X$); second, for every nonempty open set $U \subseteq X$ there exists an integer $M \ge 0$ such that $X = \bigcup_{n=0}^M T^{-n}(U)$. Indeed, for each $x \in X$ the density of $\mathcal{O}_+(x)$ provides $n \ge 0$ with $T^n x \in U$, so the open sets $\{T^{-n}(U)\}_{n=0}^\infty$ cover the compact space $X$ and possess a finite subcover.
+
+\begin{proposition}\textnormal{(Oxtoby--Baire $G_\delta$ dichotomy; \leandecl{genericPoints\_\allowbreak{}isGDelta\_\allowbreak{}iff}, \texttt{L402}).}
+Assume $(X, T)$ is minimal and $\mu$ is any Borel measure on $X$. Then $\mathrm{Gen}(T, \mu)$ is $G_\delta$ if and only if $\mathrm{Gen}(T, \mu) = \emptyset$ or $\mathrm{Gen}(T, \mu) = X$.
+\end{proposition}
+
+\begin{proof}
+Both $\emptyset$ and $X$ are open and therefore $G_\delta$. Conversely, suppose $\mathrm{Gen}(T, \mu)$ is a nonempty $G_\delta$ set, choose $x_0 \in \mathrm{Gen}(T, \mu)$, and assume toward a contradiction that there exists $y_0 \in X \setminus \mathrm{Gen}(T, \mu)$. Then there exists $f \in C(X, \mathbb{R})$ such that $A_N f(y_0)$ does not converge to $c = \int_X f \, d\mu$; hence there is $\varepsilon > 0$ such that for every $K \in \mathbb{N}$ one can find $N \ge K$ with $|A_N f(y_0) - c| \ge 2 \varepsilon$. Set $B = \|f\|_\infty$.
+
+For every integer $K \ge 1$, consider the open set
+\begin{equation*}
+V_K = \left\{x \in X : \exists N \ge K,\; |A_N f(x) - c| > \varepsilon\right\} = \bigcup_{N=K}^\infty \left\{x \in X : |A_N f(x) - c| > \varepsilon\right\}. \tag{2.5}
+\end{equation*}
+
+Each set $V_K$ is dense in $X$: given any nonempty open set $W \subseteq X$, density of the forward orbit $\mathcal{O}_+(y_0)$ supplies $m \ge 0$ with $T^m y_0 \in W$, and choosing $N \ge \max(K, 1)$ such that $2 B m / N < \varepsilon$ and $|A_N f(y_0) - c| \ge 2 \varepsilon$, iterating (2.2) $m$ times yields
+\begin{equation*}
+|A_N f(T^m y_0) - A_N f(y_0)| \le \frac{2 B m}{N} < \varepsilon, \tag{2.6}
+\end{equation*}
+
+so $|A_N f(T^m y_0) - c| \ge |A_N f(y_0) - c| - |A_N f(T^m y_0) - A_N f(y_0)| > \varepsilon$. Thus $T^m y_0 \in W \cap V_K$, proving density of $V_K$.
+
+On the other hand, $\mathrm{Gen}(T, \mu)$ contains the dense forward orbit $\mathcal{O}_+(x_0)$ (by Lemma~2.1) and is $G_\delta$ by assumption, so write $\mathrm{Gen}(T, \mu) = \bigcap_{j=0}^\infty U_j$ with each $U_j$ open and dense in $X$. Because $X$ is a nonempty compact (hence complete) metric space, the Baire category theorem implies that the countable intersection
+\begin{equation*}
+\left(\bigcap_{j=0}^\infty U_j\right) \cap \left(\bigcap_{K=1}^\infty V_K\right) = \mathrm{Gen}(T, \mu) \cap \bigcap_{K=1}^\infty V_K \tag{2.7}
+\end{equation*}
+
+is dense, and in particular nonempty. Any point $z$ in (2.7) satisfies both $\lim_{N \to \infty} A_N f(z) = c$ (from $z \in \mathrm{Gen}(T, \mu)$) and $|A_N f(z) - c| > \varepsilon$ for infinitely many $N$ (from $z \in \bigcap_{K=1}^\infty V_K$), a contradiction. Therefore $\mathrm{Gen}(T, \mu) = X$.
+\end{proof}
+
+The preceding argument reflects Oxtoby's ergodic-set analysis \cite{r8} and requires neither invariance nor normalization of $\mu$. Assuming $\mu \in \mathcal{M}_T(X)$ connects the case $\mathrm{Gen}(T, \mu) = X$ to unique ergodicity \cite{r3}, \cite{r8}.
+
+\begin{proposition}\textnormal{(Closed, open, and uniquely ergodic equivalences; \leandecl{genericPoints\_\allowbreak{}low\_\allowbreak{}borel\_\allowbreak{}and\_\allowbreak{}uniqueErgodicity}, \texttt{L500}).}
+Assume $(X, T)$ is minimal and $\mu \in \mathcal{M}_T(X)$. Then:
+\begin{enumerate}
+\item $\mathrm{Gen}(T, \mu)$ is closed if and only if $\mathrm{Gen}(T, \mu) = \emptyset$ or $\mathrm{Gen}(T, \mu) = X$.
+\item $\mathrm{Gen}(T, \mu)$ is open if and only if $\mathrm{Gen}(T, \mu) = \emptyset$ or $\mathrm{Gen}(T, \mu) = X$.
+\item $\mathrm{Gen}(T, \mu) = X$ if and only if, whenever $X \neq \emptyset$, every $\nu \in \mathcal{M}_T(X)$ satisfies $\nu = \mu$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Every open set is $G_\delta$, and in a metric space every closed set $F$ is also $G_\delta$ (namely $F = \bigcap_{n=0}^\infty \{x \in X : \mathrm{dist}(x, F) < (n + 1)^{-1}\}$ when $F \neq \emptyset$, while $\emptyset$ is open), so (1) and (2) follow immediately from Proposition~2.4 (or directly from Lemma~2.1 and minimality: a nonempty closed generic set is positively invariant and hence $X$, while the complement of an open generic set is closed and positively invariant).
+
+For (3), suppose first that $\mathrm{Gen}(T, \mu) = X$, $X \neq \emptyset$, and $\nu \in \mathcal{M}_T(X)$. For every $f \in C(X, \mathbb{R})$, $T$-invariance of $\nu$ gives $\int_X f(T^n x) \, d\nu(x) = \int_X f \, d\nu$ for all $n \ge 0$, so $\int_X A_N f \, d\nu = \int_X f \, d\nu$ for every $N \ge 1$. Moreover $|A_N f(x)| \le \|f\|_\infty$ and $A_N f(x) \to \int_X f \, d\mu$ for every $x \in X$. By Lebesgue's bounded convergence theorem on the probability space $(X, \mathcal{B}(X), \nu)$,
+\begin{equation*}
+\int_X f \, d\nu = \lim_{N \to \infty} \int_X A_N f \, d\nu = \int_X \left(\int_X f \, d\mu\right) d\nu = \int_X f \, d\mu. \tag{2.8}
+\end{equation*}
+
+Because two finite Borel measures on a metric space sharing all bounded continuous integrals coincide, $\nu = \mu$.
+
+Conversely, suppose every $\nu \in \mathcal{M}_T(X)$ equals $\mu$. If $X = \emptyset$, then $\mathrm{Gen}(T, \mu) = X$ vacuously. Suppose $X \neq \emptyset$, and assume toward a contradiction that there exists $x \in X \setminus \mathrm{Gen}(T, \mu)$. Then there exist $f \in C(X, \mathbb{R})$, $\varepsilon > 0$, and a strictly increasing sequence $(N_k)_{k=0}^\infty$ of positive integers such that $|A_{N_k} f(x) - \int_X f \, d\mu| \ge \varepsilon$ for all $k$. Consider the empirical Borel probability measures $\nu_k = N_k^{-1} \sum_{n=0}^{N_k - 1} \delta_{T^n x} \in \mathcal{M}(X)$, which satisfy $\int_X g \, d\nu_k = A_{N_k} g(x)$ for every $g \in C(X, \mathbb{R})$. By Prokhorov's theorem (sequential weak-star compactness of $\mathcal{M}(X)$ for compact metric $X$), passing to a subsequence yields $\nu_{k_j} \to \nu$ weak-star for some $\nu \in \mathcal{M}(X)$. For every $g \in C(X, \mathbb{R})$, (2.2) gives
+\begin{equation*}
+\left|\int_X (g \circ T) \, d\nu - \int_X g \, d\nu\right| = \lim_{j \to \infty} \left|A_{N_{k_j}} g(T x) - A_{N_{k_j}} g(x)\right| \le \lim_{j \to \infty} \frac{2 \|g\|_\infty}{N_{k_j}} = 0, \tag{2.9}
+\end{equation*}
+
+so $T_* \nu = \nu$, that is, $\nu \in \mathcal{M}_T(X)$. By hypothesis $\nu = \mu$, whence $A_{N_{k_j}} f(x) = \int_X f \, d\nu_{k_j} \to \int_X f \, d\mu$, contradicting $|A_{N_{k_j}} f(x) - \int_X f \, d\mu| \ge \varepsilon$. Hence $\mathrm{Gen}(T, \mu) = X$.
+\end{proof}
+
+\begin{corollary}\textnormal{(Structure of true $F_\sigma$ generic sets; \leandecl{genericPoints\_\allowbreak{}isFSigma\_\allowbreak{}not\_\allowbreak{}isGDelta\_\allowbreak{}structure}, \texttt{L672}).}
+Assume $(X, T)$ is minimal and $G = \mathrm{Gen}(T, \mu)$ is $F_\sigma$ and not $G_\delta$. Then $G$ is nonempty, $G \neq X$, $G$ is dense in $X$, $\mathrm{int}(G) = \emptyset$, the complement $X \setminus G$ is a dense $G_\delta$ set, and for every nonempty open set $U \subseteq X$ the intersection $U \cap G$ is not $G_\delta$ in $X$.
+\end{corollary}
+
+\begin{proof}
+Since $\emptyset$ and $X$ are $G_\delta$, $G \neq \emptyset$ and $G \neq X$. Picking $x_0 \in G$, Lemma~2.1 implies $\mathcal{O}_+(x_0) \subseteq G$, and minimality gives $\overline{G} = X$. Because $G$ is $F_\sigma$, its complement $X \setminus G$ is $G_\delta$; picking $y_0 \in X \setminus G$, Lemma~2.1 implies $\mathcal{O}_+(y_0) \subseteq X \setminus G$, so $X \setminus G$ is dense and $\mathrm{int}(G) = X \setminus \overline{X \setminus G} = \emptyset$. Finally, suppose $U \subseteq X$ is a nonempty open set such that $U \cap G$ is $G_\delta$. By minimality, $X = \bigcup_{n=0}^M T^{-n}(U)$ for some $M \ge 0$. Set $W_n = T^{-n}(U)$ and $H_n = T^{-n}(U \cap G) = W_n \cap G$ (using $T^{-n}(G) = G$ from Lemma~2.1). Since $T^n$ is continuous, each $H_n$ is $G_\delta$ and each $X \setminus W_n$ is closed, hence also $G_\delta$. Every $x \in X$ satisfies the equivalence
+\begin{equation*}
+x \in G \iff \forall n \in \{0, \ldots, M\},\; x \in H_n \cup (X \setminus W_n). \tag{2.10}
+\end{equation*}
+
+Indeed, if $x \in G$, then whenever $x \in W_n$ one has $x \in W_n \cap G = H_n$; conversely, choosing $n \le M$ with $x \in W_n$, membership in $H_n \cup (X \setminus W_n)$ forces $x \in H_n \subseteq G$. Because the union of two $G_\delta$ sets is $G_\delta$ (if $P = \bigcap_{i=0}^\infty P_i$ and $Q = \bigcap_{j=0}^\infty Q_j$ with $P_i, Q_j$ open, then $P \cup Q = \bigcap_{i,j} (P_i \cup Q_j)$) and finite intersections of $G_\delta$ sets are $G_\delta$, identity (2.10) implies that $G$ is $G_\delta$, contradicting the hypothesis.
+\end{proof}
+
+\subsection{Self-contained maximal ergodic lemma and pointwise ergodicity}
+
+To keep both the general theory and the Choquet simplex analysis of Section~5 completely self-contained, this subsection establishes Garsia's maximal ergodic lemma and the resulting pointwise ergodic theorem for bounded Borel observables.
+
+\begin{lemma}\textnormal{(Maximal ergodic lemma).}
+Let $(X, \mathcal{F}, \mu)$ be a probability space, let $T : X \to X$ be measurable with $T_* \mu = \mu$, and let $g \in L^1(\mu)$. For $n \ge 1$, set $M_n g(x) = \max_{1 \le k \le n} S_k g(x)$ and $E_n = \{x \in X : M_n g(x) > 0\}$, with $E = \bigcup_{n=1}^\infty E_n = \{x \in X : \sup_{k \ge 1} S_k g(x) > 0\}$. Then $\int_E g \, d\mu \ge 0$.
+\end{lemma}
+
+\begin{proof}
+Set $M_n^+ g(x) = \max(0, M_n g(x)) \ge 0$, which lies in $L^1(\mu)$ because $0 \le M_n^+ g \le \sum_{j=0}^{n-1} |g \circ T^j|$. For every $k \in \{1, \ldots, n\}$ and every $x \in X$, $S_k g(x) = g(x) + S_{k-1} g(T x)$, where $S_0 g = 0$ and for $k \ge 2$ one has $S_{k-1} g(T x) \le M_n g(T x) \le M_n^+ g(T x)$, while for $k = 1$ one has $S_0 g(T x) = 0 \le M_n^+ g(T x)$. Taking the maximum over $1 \le k \le n$ gives $M_n g(x) \le g(x) + M_n^+ g(T x)$. On $E_n$ one has $M_n^+ g(x) = M_n g(x)$, so $g(x) \ge M_n^+ g(x) - M_n^+ g(T x)$, whereas on $X \setminus E_n$ one has $M_n^+ g(x) = 0 \le M_n^+ g(T x)$. Integrating over $E_n$ and adding the nonnegative integral $\int_{X \setminus E_n} M_n^+ g(T x) \, d\mu$ gives
+\begin{equation*}
+\int_{E_n} g \, d\mu \ge \int_{E_n} M_n^+ g \, d\mu - \int_{E_n} (M_n^+ g \circ T) \, d\mu \ge \int_X M_n^+ g \, d\mu - \int_X (M_n^+ g \circ T) \, d\mu = 0, \tag{2.11}
+\end{equation*}
+
+where the last equality holds by $T_* \mu = \mu$. Since $(E_n)_{n=1}^\infty$ increases monotonically to $E$ and $|g \mathbf{1}_{E_n}| \le |g| \in L^1(\mu)$, dominated convergence yields $\int_E g \, d\mu = \lim_{n \to \infty} \int_{E_n} g \, d\mu \ge 0$.
+\end{proof}
+
+\begin{proposition}\textnormal{(Birkhoff pointwise convergence and ergodic genericity; \leandecl{ergodic\_\allowbreak{}ae\_\allowbreak{}mem\_\allowbreak{}genericPoints}, \texttt{L1246}).}
+Let $(X, \mathcal{F}, \mu)$ be a probability space and $T : X \to X$ a measurable map with $T_* \mu = \mu$.
+\begin{enumerate}
+\item For every bounded measurable function $f : X \to \mathbb{R}$, the limit $\lim_{N \to \infty} A_N f(x)$ exists in $\mathbb{R}$ for $\mu$-almost every $x \in X$.
+\item If in addition $\mu$ is ergodic under $T$, then $\lim_{N \to \infty} A_N f(x) = \int_X f \, d\mu$ for $\mu$-almost every $x \in X$.
+\item Consequently, if $X$ is a compact metric space with Borel $\sigma$-algebra, $T : X \to X$ is continuous, and $\mu \in \mathcal{M}_T(X)$ is ergodic, then $\mu(\mathrm{Gen}(T, \mu)) = 1$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) Fix $|f| \le B$. For any pair of rational numbers $a < b$, define the measurable set
+\begin{equation*}
+S_{a,b} = \left\{x \in X : \liminf_{N \to \infty} A_N f(x) < a < b < \limsup_{N \to \infty} A_N f(x)\right\}. \tag{2.12}
+\end{equation*}
+
+By (2.2), both $\liminf A_N f(T x) = \liminf A_N f(x)$ and $\limsup A_N f(T x) = \limsup A_N f(x)$ hold everywhere, so $T^{-1}(S_{a,b}) = S_{a,b}$. Applying Lemma~2.7 to $g_1 = (f - b)\mathbf{1}_{S_{a,b}}$ yields $\int_{E^{(1)}} (f - b)\mathbf{1}_{S_{a,b}} \, d\mu \ge 0$. By invariance of $S_{a,b}$, one has $S_k g_1(x) = (S_k f(x) - k b)\mathbf{1}_{S_{a,b}}(x)$, so $E^{(1)} \subseteq S_{a,b}$, and conversely every $x \in S_{a,b}$ satisfies $A_k f(x) > b$ for some $k \ge 1$, giving $E^{(1)} = S_{a,b}$ and therefore $\int_{S_{a,b}} f \, d\mu \ge b \, \mu(S_{a,b})$. Applying Lemma~2.7 symmetrically to $g_2 = (a - f)\mathbf{1}_{S_{a,b}}$ gives $\int_{S_{a,b}} f \, d\mu \le a \, \mu(S_{a,b})$. Subtracting produces $(b - a)\mu(S_{a,b}) \le 0$, so $\mu(S_{a,b}) = 0$ because $b > a$. Since the countable union $\bigcup_{a < b \in \mathbb{Q}} S_{a,b}$ equals $\{x \in X : \liminf A_N f(x) < \limsup A_N f(x)\}$ and $|A_N f(x)| \le B$, the sequence $A_N f(x)$ converges in $[-B, B]$ for $\mu$-almost every $x \in X$.
+
+(2) Define $f^*(x) = \limsup_{N \to \infty} A_N f(x)$. Then $f^*$ is measurable, bounded by $B$, satisfies $f^* \circ T = f^*$ everywhere, and equals $\lim_{N \to \infty} A_N f(x)$ $\mu$-almost everywhere by (1). For each rational $q \in \mathbb{Q}$, the set $\{f^* > q\}$ is strictly $T$-invariant, so ergodicity gives $\mu(\{f^* > q\}) \in \{0, 1\}$. Setting $c_0 = \sup\{q \in \mathbb{Q} : \mu(\{f^* > q\}) = 1\} \in [-B, B]$, countable unions of null sets over rationals $q > c_0$ and $q < c_0$ show $f^* = c_0$ $\mu$-almost everywhere. Dominated convergence and $T$-invariance of $\mu$ yield $c_0 = \int_X f^* \, d\mu = \lim_{N \to \infty} \int_X A_N f \, d\mu = \int_X f \, d\mu$.
+
+(3) Choose a countable dense sequence $(f_i)_{i=0}^\infty$ in $C(X, \mathbb{R})$. By (2), for each $i$ the full-measure set $\Omega_i = \{x \in X : \lim_{N \to \infty} A_N f_i(x) = \int_X f_i \, d\mu\}$ satisfies $\mu(\Omega_i) = 1$, hence $\mu(\bigcap_{i=0}^\infty \Omega_i) = 1$. By Lemma~2.2, $\mathrm{Gen}(T, \mu) = \bigcap_{i=0}^\infty \Omega_i$, so $\mu(\mathrm{Gen}(T, \mu)) = 1$. Together with Lemma~2.1, Propositions~2.3--2.5, and Corollary~2.6, this completes the proof of Theorem~1.1.
+\end{proof}
+
+\section{The Four-Block Multiscale Minimal Subshift and Limit Measures}
+
+\subsection{Substitution grammar, chameleon root, and minimality}
+
+Identify the two-letter alphabet $\{0, 1\}$ with the Boolean type (\texttt{false} corresponding to $0$ and \texttt{true} to $1$), endow $\{0, 1\}^{\mathbb{N}}$ with the product topology (metrized by $d(x, y) = 2^{-\inf\{n \in \mathbb{N} : x_n \neq y_n\}}$ for $x \neq y$) and product Borel $\sigma$-algebra, and denote the one-sided shift by $\sigma : \{0, 1\}^{\mathbb{N}} \to \{0, 1\}^{\mathbb{N}}$, $(\sigma x)_n = x_{n+1}$.
+
+Introduce four block species $\mathcal{T} = \{A, B, C, D\}$ (\leandecl{BlockTag}, \texttt{L1549}). For each scale $k \in \mathbb{N}$, define the multiplicity parameter $m_k$ (\leandecl{multParam}, \texttt{L1556}) and common block length $p_k$ (\leandecl{blockLen}, \texttt{L1559}) by
+\begin{equation*}
+m_k = 4^{k+2}, \qquad p_0 = 2, \qquad p_{k+1} = 2 m_k p_k. \tag{3.1}
+\end{equation*}
+
+Since $2 m_k = 2^{2k + 5}$ and $\sum_{j=0}^{k-1} (2 j + 5) = k^2 + 4 k$, induction gives the closed form $p_k = 2^{k^2 + 4 k + 1}$; in particular, $p_k$ is a power of $2$, $m_k \ge 16$ for all $k \ge 0$, $m_k \ge 64$ for all $k \ge 1$, and $p_k > k$ for all $k \ge 0$. Define recursively four words $A_k, B_k, C_k, D_k \in \{0, 1\}^{p_k}$ (\leandecl{childTag}, \texttt{L1564}; \leandecl{blockSym}, \texttt{L1582}) by setting at scale $k = 0$
+\begin{equation*}
+A_0 = 00, \qquad B_0 = 11, \qquad C_0 = 01, \qquad D_0 = 10, \tag{3.2}
+\end{equation*}
+
+and at scale $k + 1$ concatenating $2 m_k$ child blocks of length $p_k$:
+\begin{equation*}
+A_{k+1} = A_k^{m_k} \, C_k \, B_k \, A_k^{m_k - 2}, \qquad B_{k+1} = B_k^{m_k} \, C_k \, A_k \, B_k^{m_k - 2}, \tag{3.3}
+\end{equation*}
+\begin{equation*}
+C_{k+1} = C_k \, D_k^{2 m_k - 1}, \qquad D_{k+1} = (A_k B_k)^{m_k}. \tag{3.4}
+\end{equation*}
+
+Explicitly, numbering the child slots $j \in \{0, 1, \ldots, 2 m_k - 1\}$, in $A_{k+1}$ slot $m_k$ is $C_k$, slot $m_k + 1$ is $B_k$, and all remaining $2 m_k - 2$ slots are $A_k$; $B_{k+1}$ is obtained from $A_{k+1}$ by interchanging $A_k$ and $B_k$ while keeping $C_k$ at slot $m_k$; in $C_{k+1}$ slot $0$ is $C_k$ and slots $1, \ldots, 2 m_k - 1$ are $D_k$; and in $D_{k+1}$ even slots are $A_k$ and odd slots are $B_k$. Notice that the first and last child slots of the four species at every scale $k$ are
+\begin{equation*}
+\begin{aligned}
+\mathrm{first}(A_{k+1}, B_{k+1}, C_{k+1}, D_{k+1}) &= (A_k, B_k, C_k, A_k), \\
+\mathrm{last}(A_{k+1}, B_{k+1}, C_{k+1}, D_{k+1}) &= (A_k, B_k, D_k, B_k).
+\end{aligned} \tag{3.5}
+\end{equation*}
+
+Because $C_{k+1}$ begins with $C_k$, the blocks $(C_k)_{k=0}^\infty$ are prefix-consistent: for every $k \le \ell$ and $0 \le i < p_k$, $C_\ell[i] = C_k[i]$. Along with the one-sided shift $\sigma$ (\leandecl{rawShift}, \texttt{L1590}), because $n < p_n$ for all $n \in \mathbb{N}$, this defines a unique infinite \emph{chameleon sequence} $\omega^* \in \{0, 1\}^{\mathbb{N}}$ (\leandecl{omegaStar}, \texttt{L1593}) via $\omega^*_n = C_n[n]$, satisfying $\omega^*[0, p_k) = C_k$ for every $k \in \mathbb{N}$. Moreover, $C_{k+2}$ has $D_{k+1} = (A_k B_k)^{m_k}$ in slot $1$, giving the canonical embeddings
+\begin{equation*}
+\omega^*[p_{k+1}, p_{k+1} + p_k) = A_k, \qquad \omega^*[p_{k+1} + p_k, p_{k+1} + 2 p_k) = B_k \qquad (k \ge 0). \tag{3.6}
+\end{equation*}
+
+Likewise, since $\mathrm{last}(A_{k+1}) = A_k$ and $\mathrm{last}(B_{k+1}) = B_k$, the $s$-suffixes of $(A_k)_{k \ge s}$ and $(B_k)_{k \ge s}$ stabilize for every $s \in \mathbb{N}$, defining the \emph{backward branch sequences} $u^{A,\mathrm{raw}}_s, u^{B,\mathrm{raw}}_s \in \{0, 1\}^{\mathbb{N}}$ (\leandecl{branchSeqA}, \texttt{L1597}; \leandecl{branchSeqB}, \texttt{L1602}) by
+\begin{equation*}
+u^{A,\mathrm{raw}}_s(n) = \begin{cases} A_s[p_s - s + n], & n < s, \\ \omega^*_{n - s}, & n \ge s, \end{cases} \qquad u^{B,\mathrm{raw}}_s(n) = \begin{cases} B_s[p_s - s + n], & n < s, \\ \omega^*_{n - s}, & n \ge s. \end{cases} \tag{3.7}
+\end{equation*}
+
+Define the orbit closure $X_0 = \overline{\{\sigma^n \omega^* : n \in \mathbb{N}\}} \subseteq \{0, 1\}^{\mathbb{N}}$ (\leandecl{subshiftSet}, \texttt{L1606}), let $X$ be the corresponding subspace (\leandecl{Subshift}, \texttt{L1610}), let $T : X \to X$ be the restricted shift (\leandecl{rawShift\_\allowbreak{}mem\_\allowbreak{}subshiftSet}, \texttt{L1613}; \leandecl{shiftMap}, \texttt{L1622}; \leandecl{shiftMap\_\allowbreak{}continuous}, \texttt{L1625}), and let $\omega^* \in X$ denote the root point (\leandecl{omegaPoint}, \texttt{L1629}). Because $\{0, 1\}^{\mathbb{N}}$ is compact by Tychonoff's theorem and $X_0$ is closed, $X$ is a nonempty compact metrizable space (\leandecl{subshift\_\allowbreak{}compactSpace}, \texttt{L1632}). By definition of the product topology, a sequence $x \in \{0, 1\}^{\mathbb{N}}$ lies in $X_0$ if and only if every finite prefix $x[0, L)$ occurs as $\omega^*[n, n + L)$ for some $n \in \mathbb{N}$.
+
+\begin{proposition}\textnormal{(Minimality of the four-block subshift; \leandecl{shiftMap\_\allowbreak{}isMinimal}, \texttt{L2046}).}
+The compact metric dynamical system $(X, T)$ is minimal.
+\end{proposition}
+
+\begin{proof}
+First observe that $C_k$ occurs inside every species block of scale $k + 2$:
+\begin{itemize}
+\item In $A_{k+1}$ and $B_{k+1}$, slot $m_k$ is $C_k$, so $C_k$ already occurs in $A_{k+1}$ and $B_{k+1}$ at offset $m_k p_k$.
+\item Consequently, in $A_{k+2}$ and $B_{k+2}$, slot $0$ is $A_{k+1}$ or $B_{k+1}$, which contains $C_k$; in $C_{k+2}$, slot $0$ is $C_{k+1}$, whose slot $0$ is $C_k$; and in $D_{k+2}$, slot $0$ is $A_{k+1}$, which contains $C_k$.
+\end{itemize}
+
+Next, for any fixed $k \in \mathbb{N}$, partition $\omega^*$ into contiguous blocks of length $p_{k+2}$: by induction on $M \ge k + 2$, since $\omega^*[0, p_M) = C_M$ is a concatenation of level-$(k + 2)$ blocks, for every $q \in \mathbb{N}$ there exists $t_q \in \mathcal{T}$ such that $\omega^*[q p_{k+2}, (q + 1) p_{k+2}) = (t_q)_{k+2}$. By the preceding observation, each cell $[q p_{k+2}, (q + 1) p_{k+2})$ contains a full occurrence of $C_k$. Thus every interval of length $2 p_{k+2}$ in $\omega^*$ contains at least one full cell $[q p_{k+2}, (q + 1) p_{k+2})$ and hence an occurrence of $C_k$: for every $n \in \mathbb{N}$ there exists $j \in \{0, 1, \ldots, 2 p_{k+2} - 1\}$ with $\omega^*[n + j, n + j + p_k) = C_k$.
+
+Now let $E \subseteq X$ be a nonempty closed subset with $T(E) \subseteq E$, pick $x \in E$, and let $y \in X$ and $L \in \mathbb{N}$ be given. Since $y \in X_0$, there exists $a \in \mathbb{N}$ such that $y[0, L) = \omega^*[a, a + L)$. Choose $k \in \mathbb{N}$ with $a + L \le p_k$, so that $y[0, L) = C_k[a, a + L)$. Since $x \in X_0$, there exists $n \in \mathbb{N}$ such that $x[0, 2 p_{k+2} + p_k) = \omega^*[n, n + 2 p_{k+2} + p_k)$. Choose $j < 2 p_{k+2}$ such that $\omega^*[n + j, n + j + p_k) = C_k$. Then for every $0 \le i < L$,
+\begin{equation*}
+(T^{j + a} x)_i = x_{j + a + i} = \omega^*_{n + j + a + i} = C_k[a + i] = y_i. \tag{3.8}
+\end{equation*}
+
+Because $T^{j + a} x \in E$ for arbitrarily large $L$ and $E$ is closed in the product topology, $y \in E$. Hence $E = X$, proving minimality.
+\end{proof}
+
+\subsection{Exact ones-densities and the chameleon limit measures}
+
+For any word or sequence $w$ and integers $a, L \ge 0$, write $\mathrm{ones}(w; a, L) = |\{i \in \{0, \ldots, L - 1\} : w_{a + i} = 1\}|$ (\leandecl{onesIn}, \texttt{L2121}), and denote the ones-count of a level-$k$ block of species $t \in \mathcal{T}$ by $O_k(t) = \mathrm{ones}(t_k; 0, p_k)$ (\leandecl{blockOnes}, \texttt{L2125}). Set $\alpha_k = O_k(A) / p_k$ (\leandecl{alphaSeq}, \texttt{L2273}) and $\beta_k = O_k(B) / p_k$.
+
+\begin{table}[ht]
+\centering
+\caption{Multiscale parameters and ones-densities of the four block species $A_k, B_k, C_k, D_k$ (rounded to $10$ decimal places; exact limit $1 - 2\alpha_\infty = \prod_{j=0}^\infty (1 - 3/(2 m_j)) \approx 0.8781064262$, bracketed by $3/64 = 0.0468750000 < \alpha_\infty < 1/16 = 0.0625000000$).}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}ccccccc@{}}
+\toprule
+$k$ & $m_k = 4^{k+2}$ & $p_k$ & Exact $\alpha_k$ & $\alpha_k$ & $\beta_k = 1 - \alpha_k$ & $C_k, D_k$ \\
+\midrule
+$0$ & $16$ & $2^1 = 2$ & $0$ & $0.0000000000$ & $1.0000000000$ & $1/2$ \\
+$1$ & $64$ & $2^6 = 64$ & $3/64$ & $0.0468750000$ & $0.9531250000$ & $1/2$ \\
+$2$ & $256$ & $2^{13} = 8192$ & $471/8192$ & $0.0574951172$ & $0.9425048828$ & $1/2$ \\
+$3$ & $1024$ & $2^{22} = 4194304$ & $(509\alpha_2 + 3/2)/512$ & $0.0600879192$ & $0.9399120808$ & $1/2$ \\
+$4$ & $4096$ & $2^{33}$ & $(2045\alpha_3 + 3/2)/2048$ & $0.0607323217$ & $0.9392676783$ & $1/2$ \\
+$5$ & $16384$ & $2^{46}$ & $(8189\alpha_4 + 3/2)/8192$ & $0.0608931863$ & $0.9391068137$ & $1/2$ \\
+$\infty$ & $\infty$ & $2^{k^2 + 4 k + 1}$ & $(1 - \prod_{j \ge 0}(1 - 3/(2 m_j)))/2$ & $0.0609467869$ & $0.9390532131$ & $1/2$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proposition}\textnormal{(Density recurrence, infinite product, and enclosure; \leandecl{alphaInf}, \texttt{L2986}).}
+For every $k \in \mathbb{N}$, one has $O_k(A) + O_k(B) = p_k$ and $2 O_k(C) = 2 O_k(D) = p_k$, while $\alpha_k = O_k(A) / p_k$ satisfies
+\begin{equation*}
+\alpha_0 = 0, \qquad \alpha_{k+1} = \left(1 - \frac{3}{2 m_k}\right) \alpha_k + \frac{3}{4 m_k}, \qquad 1 - 2 \alpha_k = \prod_{j=0}^{k-1} \left(1 - \frac{3}{2 m_j}\right). \tag{3.9}
+\end{equation*}
+
+The sequence $(\alpha_k)_{k=0}^\infty$ is strictly increasing and converges to a limit $\alpha_\infty \in \mathbb{R}$ satisfying $\lim_{k \to \infty} \prod_{j=0}^{k-1} (1 - 3/(2 m_j)) = 1 - 2 \alpha_\infty$, $3/64 < \alpha_\infty < 1/16$, and $0 \le \alpha_\infty - \alpha_k \le 4^{-(k+2)}$ for all $k \ge 0$. Consequently, $16 O_k(A) \le p_k$ and $15 p_k \le 16 O_k(B)$ for every $k \in \mathbb{N}$.
+\end{proposition}
+
+\begin{proof}
+At $k = 0$, $O_0(A) = 0$, $O_0(B) = 2$, and $O_0(C) = O_0(D) = 1$, matching $p_0 = 2$. Assuming the identities at scale $k$, the substitution rules (3.3)--(3.4) give
+\begin{equation*}
+O_{k+1}(A) = (2 m_k - 2) O_k(A) + O_k(C) + O_k(B), \quad O_{k+1}(B) = (2 m_k - 2) O_k(B) + O_k(C) + O_k(A), \tag{3.10}
+\end{equation*}
+\begin{equation*}
+\begin{aligned}
+O_{k+1}(C) &= O_k(C) + (2 m_k - 1) O_k(D) = m_k p_k = p_{k+1}/2, \\
+O_{k+1}(D) &= m_k (O_k(A) + O_k(B)) = m_k p_k = p_{k+1}/2,
+\end{aligned} \tag{3.11}
+\end{equation*}
+
+and $O_{k+1}(A) + O_{k+1}(B) = (2 m_k - 1)(O_k(A) + O_k(B)) + 2 O_k(C) = 2 m_k p_k = p_{k+1}$. Dividing the first formula of (3.10) by $p_{k+1} = 2 m_k p_k$ and substituting $\beta_k = 1 - \alpha_k$ and $O_k(C) / p_k = 1/2$ yields
+\begin{equation*}
+\alpha_{k+1} = \frac{(2 m_k - 2)\alpha_k + 1/2 + (1 - \alpha_k)}{2 m_k} = \left(1 - \frac{3}{2 m_k}\right)\alpha_k + \frac{3}{4 m_k}, \tag{3.12}
+\end{equation*}
+
+whence $1 - 2 \alpha_{k+1} = (1 - 3/(2 m_k))(1 - 2 \alpha_k)$, giving the product in (3.9) by induction. Since $3/(2 m_j) = 3/(2 \cdot 4^{j+2}) \in (0, 1)$, induction gives $1 - 2 \alpha_k > 0$, that is $\alpha_k < 1/2$, and hence
+\begin{equation*}
+0 < \alpha_{k+1} - \alpha_k = \frac{3(1 - 2 \alpha_k)}{4 m_k} \le \frac{3}{4 \cdot 4^{k+2}}. \tag{3.13}
+\end{equation*}
+
+Thus $(\alpha_k)$ is strictly increasing and bounded above, so $\alpha_k \to \alpha_\infty$ and $\prod_{j=0}^{k-1} (1 - 3/(2 m_j)) = 1 - 2 \alpha_k \to 1 - 2 \alpha_\infty$. Summing (3.13) from $j = k$ to $\infty$ yields
+\begin{equation*}
+0 < \alpha_\infty - \alpha_k \le \sum_{j=k}^\infty \frac{3}{4 \cdot 4^{j+2}} = \frac{3}{4^{k+3}} \cdot \frac{1}{1 - 1/4} = \frac{1}{4^{k+2}}. \tag{3.14}
+\end{equation*}
+
+At $k = 0$ one finds $\alpha_1 = 3/(4 \cdot 16) = 3/64$, so $\alpha_\infty > \alpha_2 > \alpha_1 = 3/64$. Moreover, setting $k = 1$ in (3.14) gives $\alpha_\infty \le \alpha_1 + 4^{-3} = 3/64 + 1/64 = 4/64 = 1/16$, and the inequality is strict because for $j = 1$ one already has $1 - 2 \alpha_1 = 29/32 < 1$ in (3.13), so $\alpha_2 - \alpha_1 = 3 \cdot 29 / (32 \cdot 256) < 3 / 256$ and $\alpha_\infty \le \alpha_2 + 4^{-4} = 471/8192 + 32/8192 = 503/8192 < 512/8192 = 1/16$. In particular $\alpha_k < \alpha_\infty < 1/16$ and $\beta_k = 1 - \alpha_k > 15/16$ for all $k \ge 0$.
+\end{proof}
+
+Using the canonical embeddings (3.6) of $A_k$ and $B_k$ inside $\omega^*$, define for each $k \in \mathbb{N}$ the empirical Borel probability measures (\leandecl{empMeasureA}, \texttt{L2989}; \leandecl{empMeasureB}, \texttt{L2995}; \leandecl{empMeasureA\_\allowbreak{}isProb}, \texttt{L3001}; \leandecl{empMeasureB\_\allowbreak{}isProb}, \texttt{L3007})
+\begin{equation*}
+\nu_k^A = \frac{1}{p_k} \sum_{j=0}^{p_k - 1} \delta_{T^{p_{k+1} + j} \omega^*}, \qquad \nu_k^B = \frac{1}{p_k} \sum_{j=0}^{p_k - 1} \delta_{T^{p_{k+1} + p_k + j} \omega^*}. \tag{3.15}
+\end{equation*}
+
+For every length $L \ge 1$ and word $u \in \{0, 1\}^L$, let $\mathbf{1}_{[u]} \in C(X, \mathbb{R})$ denote the continuous (locally constant) indicator of the cylinder $[u] = \{x \in X : x[0, L) = u\}$, and for any word $W$ of length $p \ge L$ let $\mathrm{occ}_u(W)$ denote the number of indices $j \in \{0, \ldots, p - L\}$ with $W[j, j + L) = u$.
+
+\begin{lemma}\textnormal{(Uniform cylinder convergence along $A_k$, $B_k$, $C_k$, and $D_k$).}
+Fix $L \ge 1$ and $u \in \{0, 1\}^L$, and define $a_k(u) = \int_X \mathbf{1}_{[u]} \, d\nu_k^A$, $b_k(u) = \int_X \mathbf{1}_{[u]} \, d\nu_k^B$, $c_k(u) = p_k^{-1} \mathrm{occ}_u(C_k)$, and $d_k(u) = p_k^{-1} \mathrm{occ}_u(D_k)$ for $p_k \ge L$. Then for every $k$ with $p_k \ge L$:
+\begin{equation*}
+\left|a_{k+1}(u) - a_k(u)\right| \le \frac{1}{m_k} + \frac{3 L}{p_k}, \qquad \left|b_{k+1}(u) - b_k(u)\right| \le \frac{1}{m_k} + \frac{3 L}{p_k}, \tag{3.16}
+\end{equation*}
+\begin{equation*}
+\left|d_{k+1}(u) - \frac{a_k(u) + b_k(u)}{2}\right| \le \frac{2 L}{p_k}, \qquad \left|c_{k+2}(u) - \frac{a_k(u) + b_k(u)}{2}\right| \le \frac{1}{m_{k+1}} + \frac{2 L}{p_k} + \frac{L}{p_{k+1}}. \tag{3.17}
+\end{equation*}
+
+Consequently, the limits $a_\infty(u) = \lim_{k \to \infty} a_k(u)$ and $b_\infty(u) = \lim_{k \to \infty} b_k(u)$ exist in $[0, 1]$, and $\lim_{k \to \infty} c_k(u) = \lim_{k \to \infty} d_k(u) = (a_\infty(u) + b_\infty(u))/2$.
+\end{lemma}
+
+\begin{proof}
+First relate $a_k(u)$ to $\mathrm{occ}_u(A_k)$: for $0 \le j \le p_k - L$, $(T^{p_{k+1} + j} \omega^*)[0, L) = A_k[j, j + L)$ by (3.6), while fewer than $L$ boundary indices lie in $[p_k - L + 1, p_k - 1]$, so
+\begin{equation*}
+\left|p_k a_k(u) - \mathrm{occ}_u(A_k)\right| \le L, \qquad \left|p_k b_k(u) - \mathrm{occ}_u(B_k)\right| \le L. \tag{3.18}
+\end{equation*}
+
+In any concatenation $W = W^{(0)} W^{(1)} \ldots W^{(Q-1)}$ of $Q = 2 m_k$ child blocks of length $p_k \ge L$, every index $j \in \{0, \ldots, Q p_k - L\}$ either lies completely inside a single child slot $[q p_k, (q + 1) p_k - L]$ (contributing $\sum_{q=0}^{Q-1} \mathrm{occ}_u(W^{(q)})$) or crosses one of the $Q$ seam zones $[q p_k - L + 1, q p_k - 1]$ (fewer than $L$ indices per slot), yielding
+\begin{equation*}
+0 \le \mathrm{occ}_u(W) - \sum_{q=0}^{Q-1} \mathrm{occ}_u(W^{(q)}) \le Q L. \tag{3.19}
+\end{equation*}
+
+For $W = A_{k+1}$, $2 m_k - 2$ of the $2 m_k$ children equal $A_k$ and only $2$ children differ ($C_k$ and $B_k$), each contributing between $0$ and $p_k$ occurrences. Combining (3.18) and (3.19) gives
+\begin{equation*}
+\left|p_{k+1} a_{k+1}(u) - 2 m_k p_k a_k(u)\right| \le L + 2 m_k L + 2 p_k + 2 m_k L = 2 p_k + (4 m_k + 1) L. \tag{3.20}
+\end{equation*}
+
+Dividing by $p_{k+1} = 2 m_k p_k$ gives $|a_{k+1}(u) - a_k(u)| \le m_k^{-1} + (2 + (2 m_k)^{-1}) L / p_k \le m_k^{-1} + 3 L / p_k$, establishing the first inequality in (3.16), and the second holds identically. Since $m_{j+1} = 4 m_j$ and $p_{j+1} \ge 32 p_j$, summing over $j \ge k$ yields
+\begin{equation*}
+\sum_{j=k}^\infty \left(\frac{1}{m_j} + \frac{3 L}{p_j}\right) \le \frac{4}{3 m_k} + \frac{32}{31} \cdot \frac{3 L}{p_k} \le \frac{4}{3 m_k} + \frac{4 L}{p_k}. \tag{3.21}
+\end{equation*}
+
+Thus $(a_k(u))$ and $(b_k(u))$ are Cauchy sequences converging to limits $a_\infty(u), b_\infty(u) \in [0, 1]$ with $|a_\infty(u) - a_k(u)| \le 4/(3 m_k) + 4 L / p_k$ and $|b_\infty(u) - b_k(u)| \le 4/(3 m_k) + 4 L / p_k$. For $W = D_{k+1} = (A_k B_k)^{m_k}$, the $2 m_k$ children consist of $m_k$ copies of $A_k$ and $m_k$ copies of $B_k$, so (3.18)--(3.19) give $|p_{k+1} d_{k+1}(u) - m_k p_k (a_k(u) + b_k(u))| \le 4 m_k L$, which upon division by $2 m_k p_k$ yields the first inequality in (3.17). Finally, in $C_{k+2} = C_{k+1} D_{k+1}^{2 m_{k+1} - 1}$, slot $0$ is $C_{k+1}$ and all remaining $2 m_{k+1} - 1$ slots are $D_{k+1}$, so $|c_{k+2}(u) - d_{k+1}(u)| \le (2 p_{k+1} + 2 m_{k+1} L) / (2 m_{k+1} p_{k+1}) = m_{k+1}^{-1} + L / p_{k+1}$; combining with the bound for $d_{k+1}(u)$ gives the second inequality in (3.17) and forces $c_k(u), d_k(u) \to (a_\infty(u) + b_\infty(u))/2$.
+\end{proof}
+
+\begin{lemma}\textnormal{(Cylinder uniform approximation on subshifts).}
+For any $f \in C(X, \mathbb{R})$ and any $\varepsilon > 0$, there exists $L \ge 1$ such that the finite linear combination $g_L(x) = \sum_{u \in \{0, 1\}^L} c_u \mathbf{1}_{[u]}(x)$ (with $c_u = f(x_u)$ for a chosen point $x_u \in [u]$ when $[u] \neq \emptyset$, and $c_u = 0$ otherwise) satisfies $\|f - g_L\|_\infty < \varepsilon$.
+\end{lemma}
+
+\begin{proof}
+Because $X$ is compact metric, $f$ is uniformly continuous: there exists $L \ge 1$ such that whenever $x, y \in X$ satisfy $x[0, L) = y[0, L)$, one has $|f(x) - f(y)| < \varepsilon$. The $2^L$ cylinders $\{[u] : u \in \{0, 1\}^L\}$ form a clopen partition of $X$. For every $x \in X$, letting $u = x[0, L)$ gives $[u] \neq \emptyset$, $g_L(x) = f(x_u)$, and $x[0, L) = x_u[0, L)$, hence $|f(x) - g_L(x)| < \varepsilon$.
+\end{proof}
+
+Lemma~3.3 and Lemma~3.4 imply that for every $f \in C(X, \mathbb{R})$, both $(\int_X f \, d\nu_k^A)_{k=0}^\infty$ and $(\int_X f \, d\nu_k^B)_{k=0}^\infty$ converge in $\mathbb{R}$. Combined with sequential weak-star compactness of $\mathcal{M}(X)$, the sequences $(\nu_k^A)$ and $(\nu_k^B)$ converge weak-star to unique Borel probability measures $\mu_A, \mu_B \in \mathcal{M}(X)$ (\leandecl{muA}, \texttt{L3013}; \leandecl{muB}, \texttt{L3020}) satisfying $\int_X \mathbf{1}_{[u]} \, d\mu_A = a_\infty(u)$ and $\int_X \mathbf{1}_{[u]} \, d\mu_B = b_\infty(u)$ for every cylinder $[u]$. For $t \in \mathbb{R}$, set (\leandecl{convexMix}, \texttt{L3027}; \leandecl{mu}, \texttt{L3032})
+\begin{equation*}
+\mu_t = (1 - t) \mu_A + t \mu_B, \qquad \mu = \mu_{1/2} = \frac{1}{2} \mu_A + \frac{1}{2} \mu_B, \tag{3.22}
+\end{equation*}
+
+and write $\varphi = \mathbf{1}_{[1]} \in C(X, \mathbb{R})$ for the single-site coordinate observable (\leandecl{oneObs}, \texttt{L3035}). Together with the density limit properties of Proposition~3.2 (\leandecl{alphaInf\_\allowbreak{}properties}, \texttt{L3047}), this yields invariance and distinctness of the limit measures.
+
+\begin{proposition}\textnormal{(Invariance and one-site integrals; \leandecl{convexMix\_\allowbreak{}invariant\_\allowbreak{}and\_\allowbreak{}oneObs}, \texttt{L3383}).}
+The measures $\mu_A$, $\mu_B$, $\mu$, and $\mu_t$ for all $t \in [0, 1]$ belong to $\mathcal{M}_T(X)$, and
+\begin{equation*}
+\int_X \varphi \, d\mu_A = \alpha_\infty, \quad \int_X \varphi \, d\mu_B = 1 - \alpha_\infty, \quad \int_X \varphi \, d\mu = \frac{1}{2}, \quad \int_X \varphi \, d\mu_t = (1 - t)\alpha_\infty + t(1 - \alpha_\infty). \tag{3.23}
+\end{equation*}
+
+In particular, $\mu_A \neq \mu_B$.
+\end{proposition}
+
+\begin{proof}
+For any $f \in C(X, \mathbb{R})$ and any $k \ge 0$, telescoping along the orbit segment of length $p_k$ in (3.15) yields
+\begin{equation*}
+\left|\int_X (f \circ T) \, d\nu_k^A - \int_X f \, d\nu_k^A\right| = \frac{|f(T^{p_{k+1} + p_k} \omega^*) - f(T^{p_{k+1}} \omega^*)|}{p_k} \le \frac{2 \|f\|_\infty}{p_k} \longrightarrow 0, \tag{3.24}
+\end{equation*}
+
+so passing to the weak-star limit $k \to \infty$ gives $\int_X (f \circ T) \, d\mu_A = \int_X f \, d\mu_A$ for all $f \in C(X, \mathbb{R})$, proving $T_* \mu_A = \mu_A$; the identical telescoping estimate gives $T_* \mu_B = \mu_B$. For $t \in [0, 1]$, one has $1 - t \ge 0$, $t \ge 0$, and $(1 - t) + t = 1$, so $\mu_t \in \mathcal{M}_T(X)$ by linearity of mass and pushforward, and $\mu = \mu_{1/2} \in \mathcal{M}_T(X)$. By (3.6), $\int_X \varphi \, d\nu_k^A = O_k(A) / p_k = \alpha_k$ and $\int_X \varphi \, d\nu_k^B = O_k(B) / p_k = 1 - \alpha_k$; letting $k \to \infty$ via Proposition~3.2 yields $\int_X \varphi \, d\mu_A = \alpha_\infty$ and $\int_X \varphi \, d\mu_B = 1 - \alpha_\infty$, whence $\int_X \varphi \, d\mu_t = (1 - t)\alpha_\infty + t(1 - \alpha_\infty)$ and $\int_X \varphi \, d\mu = 1/2$. Since $\alpha_\infty < 1/16 < 15/16 < 1 - \alpha_\infty$, $\mu_A \neq \mu_B$.
+\end{proof}
+
+\subsection{Genericity of the chameleon sequence}
+
+\begin{proposition}\textnormal{(Chameleon genericity; \leandecl{omegaPoint\_\allowbreak{}mem\_\allowbreak{}genericPoints\_\allowbreak{}mu}, \texttt{L3725}).}
+The chameleon point $\omega^*$ belongs to $\mathrm{Gen}(T, \mu)$.
+\end{proposition}
+
+\begin{proof}
+By Lemma~3.4 and linearity of Birkhoff averages and integrals, it suffices to prove that for every $L \ge 1$ and every word $u \in \{0, 1\}^L$,
+\begin{equation*}
+\lim_{N \to \infty} A_N \mathbf{1}_{[u]}(\omega^*) = \frac{a_\infty(u) + b_\infty(u)}{2} = \int_X \mathbf{1}_{[u]} \, d\mu. \tag{3.25}
+\end{equation*}
+
+Set $\gamma(u) = (a_\infty(u) + b_\infty(u))/2$ and fix $\varepsilon > 0$. By Lemma~3.3 and Proposition~3.2 (specifically $p_k \to \infty$ and $m_k \to \infty$), choose $k_0 \ge 1$ such that for every $k \ge k_0$ one has $p_k \ge L$,
+\begin{equation*}
+\begin{gathered}
+\max\bigl(|a_k(u) - a_\infty(u)|,\; |b_k(u) - b_\infty(u)|,\; |c_{k+1}(u) - \gamma(u)|,\; |d_{k+1}(u) - \gamma(u)|\bigr) < \frac{\varepsilon}{4}, \\
+\frac{4 L}{p_k} < \frac{\varepsilon}{4}, \qquad \frac{2}{m_k} < \frac{\varepsilon}{2}.
+\end{gathered} \tag{3.26}
+\end{equation*}
+
+Let $N \ge p_{k_0 + 1}$. Because $(p_j)_{j = k_0 + 1}^\infty$ is strictly increasing and unbounded, there exists a unique scale $k \ge k_0$ such that $p_{k+1} \le N < p_{k+2}$. Recall that $\omega^*[0, p_{k+2}) = C_{k+2} = C_{k+1} D_{k+1}^{2 m_{k+1} - 1}$ and each $D_{k+1} = (A_k B_k)^{m_k}$ is a concatenation of $m_k$ balanced pairs $P_k = A_k B_k$ of length $2 p_k$. Dividing $N$ by $p_{k+1}$ writes $N = q p_{k+1} + R$ with $1 \le q < 2 m_{k+1}$ and $0 \le R < p_{k+1}$, and dividing $R$ by $2 p_k$ writes $R = h (2 p_k) + \rho$ with $0 \le h < m_k$ and $0 \le \rho < 2 p_k$. Thus the prefix $\omega^*[0, N)$ decomposes into:
+\begin{itemize}
+\item one copy of $C_{k+1}$ (length $p_{k+1}$),
+\item $q - 1$ complete copies of $D_{k+1}$ (total length $(q - 1) p_{k+1}$),
+\item $h$ complete balanced pairs $P_k = A_k B_k$ (total length $2 h p_k$, lying inside slot $q$ of $C_{k+2}$, which is $D_{k+1}$), and
+\item a trailing remainder of length $\rho < 2 p_k$.
+\end{itemize}
+
+Note that $S_N \mathbf{1}_{[u]}(\omega^*)$ counts indices $0 \le j < N$ with $\omega^*[j, j + L) = u$. Splitting across the $1 + (q - 1) + 2 h$ constituent blocks with fewer than $L$ seam errors per block gives
+\begin{equation*}
+\begin{aligned}
+&\left|S_N \mathbf{1}_{[u]}(\omega^*) - \left(\mathrm{occ}_u(C_{k+1}) + (q - 1)\mathrm{occ}_u(D_{k+1}) + h\bigl(\mathrm{occ}_u(A_k) + \mathrm{occ}_u(B_k)\bigr)\right)\right| \\
+&\qquad \le (q + 2 h) L + \rho + L.
+\end{aligned} \tag{3.27}
+\end{equation*}
+
+By (3.26) and (3.18), $|\mathrm{occ}_u(C_{k+1}) - p_{k+1} \gamma(u)| \le (\varepsilon / 4) p_{k+1}$, $|\mathrm{occ}_u(D_{k+1}) - p_{k+1} \gamma(u)| \le (\varepsilon / 4) p_{k+1}$, and $|\mathrm{occ}_u(A_k) + \mathrm{occ}_u(B_k) - 2 p_k \gamma(u)| \le (\varepsilon / 4)(2 p_k) + 2 L$. Since $q p_{k+1} + 2 h p_k = N - \rho$ and $\gamma(u) \in [0, 1]$, the triangle inequality yields
+\begin{equation*}
+\left|S_N \mathbf{1}_{[u]}(\omega^*) - N \gamma(u)\right| \le \frac{\varepsilon}{4} N + (q + 4 h + 1) L + 2 \rho. \tag{3.28}
+\end{equation*}
+
+Observe that $q L / N \le L / p_{k+1} \le L / p_k$ (since $q p_{k+1} \le N$), $4 h L / N \le 2 L / p_k$ (since $2 h p_k \le N$), $L / N \le L / p_{k+1} \le L / p_k$, and $2 \rho / N < 4 p_k / p_{k+1} = 2 / m_k$. Combining these four bounds with (3.26) and (3.28) yields
+\begin{equation*}
+\left|A_N \mathbf{1}_{[u]}(\omega^*) - \gamma(u)\right| \le \frac{\varepsilon}{4} + \frac{4 L}{p_k} + \frac{2}{m_k} < \frac{\varepsilon}{4} + \frac{\varepsilon}{4} + \frac{\varepsilon}{2} = \varepsilon \tag{3.29}
+\end{equation*}
+
+for every $N \ge p_{k_0 + 1}$. This proves (3.25) and hence $\omega^* \in \mathrm{Gen}(T, \mu)$.
+\end{proof}
+
+\section{Multiscale Alignment Rigidity, Exact Grand Orbit, and Proof of the Main Theorem}
+
+This section establishes Theorem~1.2 by proving that \emph{no} point outside the grand orbit of $\omega^*$ can even keep its Birkhoff averages $A_N \varphi(x)$ eventually inside the wide open interval $(2/5, 3/5)$.
+
+\subsection{Coherent multiscale three-block alignments}
+
+Define the binary relation $\mathrm{Adj} \subseteq \mathcal{T} \times \mathcal{T}$ of \emph{valid adjacent block pairs} to consist of all $12$ ordered pairs in $\mathcal{T} \times \mathcal{T}$ outside the four forbidden pairs
+\begin{equation*}
+\mathcal{T}^2 \setminus \mathrm{Adj} = \{(A, D),\; (B, D),\; (C, C),\; (D, C)\}. \tag{4.1}
+\end{equation*}
+
+\begin{lemma}\textnormal{(Stability of $\mathrm{Adj}$ and coherent alignment).}
+For every $x \in X$, there exists a sequence of quadruples $(r_k, t_{0,k}, t_{1,k}, t_{2,k})_{k=0}^\infty$ with $0 \le r_k < p_k$ and $t_{0,k}, t_{1,k}, t_{2,k} \in \mathcal{T}$ satisfying, for every $k \in \mathbb{N}$:
+\begin{enumerate}
+\item \emph{(Three-block factorization)} Letting $s_k = p_k - r_k \in \{1, \ldots, p_k\}$, one has $x[0, s_k) = (t_{0,k})_k[r_k, p_k)$, $x[s_k, s_k + p_k) = (t_{1,k})_k$, and $x[s_k + p_k, s_k + 2 p_k) = (t_{2,k})_k$.
+\item \emph{(Valid adjacency)} $(t_{0,k}, t_{1,k}) \in \mathrm{Adj}$ and $(t_{1,k}, t_{2,k}) \in \mathrm{Adj}$.
+\item \emph{(Multiscale coherence)} Writing $r_{k+1} = d_k p_k + r_k'$ with $0 \le d_k < 2 m_k$ and $0 \le r_k' < p_k$, one has $r_k' = r_k$, $t_{0,k}$ is child $d_k$ of $(t_{0,k+1})_{k+1}$, $t_{1,k}$ is child $d_k + 1$ of $(t_{0,k+1})_{k+1}$ if $d_k + 1 < 2 m_k$ and child $0$ of $(t_{1,k+1})_{k+1}$ if $d_k = 2 m_k - 1$, and whenever $d_k + 2 < 2 m_k$, $t_{2,k}$ is child $d_k + 2$ of $(t_{0,k+1})_{k+1}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+First check by induction on $M - k$ that whenever $\omega^*$ is tiled into level-$k$ blocks $\tau_k(q)$ on $[q p_k, (q + 1) p_k)$, every consecutive pair $(\tau_k(q), \tau_k(q + 1))$ lies in $\mathrm{Adj}$. For a single block $t_{k+1}$ viewed as $2 m_k$ children of scale $k$ (with $m_k \ge 16$), all interior transitions are:
+\begin{itemize}
+\item in $A_{k+1} = A_k^{m_k} C_k B_k A_k^{m_k - 2}$: $(A, A), (A, C), (C, B), (B, A) \in \mathrm{Adj}$;
+\item in $B_{k+1} = B_k^{m_k} C_k A_k B_k^{m_k - 2}$: $(B, B), (B, C), (C, A), (A, B) \in \mathrm{Adj}$;
+\item in $C_{k+1} = C_k D_k^{2 m_k - 1}$: $(C, D), (D, D) \in \mathrm{Adj}$;
+\item in $D_{k+1} = (A_k B_k)^{m_k}$: $(A, B), (B, A) \in \mathrm{Adj}$.
+\end{itemize}
+
+Across a boundary between $(t)_{k+1}$ and $(t')_{k+1}$ with $(t, t') \in \mathrm{Adj}$, by (3.5) the seam pair is $(\mathrm{last}(t), \mathrm{first}(t'))$. Since $\mathrm{first}(t') = C$ only when $t' = C$, and $(C, C), (D, C) \notin \mathrm{Adj}$, a seam ending in $C$ can only begin with $\mathrm{last}(A) = A$ or $\mathrm{last}(B) = B$, giving $(A, C), (B, C) \in \mathrm{Adj}$; and $\mathrm{first}(t')$ is never $D$ by (3.5), so $(A, D)$ and $(B, D)$ never arise at a seam either. Thus $\mathrm{Adj}$ is preserved across all scales, and starting from $C_M$ for large $M$ shows $(\tau_k(q), \tau_k(q + 1)) \in \mathrm{Adj}$ for all $k, q \in \mathbb{N}$. Moreover, dividing $n = q p_k + r$ with $0 \le r < p_k$, the relationship $p_{k+1} = 2 m_k p_k$ gives exact multiscale coherence (3) for the finite alignments $(r_k^{(n)}, \tau_k(\lfloor n / p_k \rfloor), \tau_k(\lfloor n / p_k \rfloor + 1), \tau_k(\lfloor n / p_k \rfloor + 2))$ at every shift $\sigma^n \omega^*$.
+
+For an arbitrary $x \in X$, choose integers $n_M \in \mathbb{N}$ ($M = 0, 1, 2, \ldots$) such that $x[0, 3 p_M) = \omega^*[n_M, n_M + 3 p_M)$. For each level $k$, the configuration space $F_k = \{0, \ldots, p_k - 1\} \times \mathcal{T}^3$ is finite, so by Tychonoff compactness of $\prod_{k=0}^\infty F_k$ (or Cantor diagonal extraction across $k = 0, 1, 2, \ldots$), there is a subsequence along which the level-$k$ quadruple of $n_M$ stabilizes for every $k$ to some $(r_k, t_{0,k}, t_{1,k}, t_{2,k}) \in F_k$. For any fixed $k$, selecting an index $M \ge k$ in the diagonal subsequence transfers properties (1), (2), and (3) directly from $\sigma^{n_M} \omega^*$ to $x$.
+\end{proof}
+
+\subsection{Suffix density estimates and the five-rule escape lemma}
+
+\begin{lemma}\textnormal{(Uniform suffix ones-bounds for $A_{m+1}$, $B_{m+1}$, and $C_{m+1}$).}
+Let $m \in \mathbb{N}$, $0 \le r < p_{m+1}$, and $s = p_{m+1} - r \in \{1, \ldots, p_{m+1}\}$. Then:
+\begin{equation*}
+\mathrm{ones}(A_{m+1}; r, s) \le \frac{s}{16} + 3 p_m, \qquad \mathrm{ones}(B_{m+1}; r, s) \ge \frac{15}{16} s - 3 p_m, \tag{4.2}
+\end{equation*}
+\begin{equation*}
+\frac{s - p_m}{2} \le \mathrm{ones}(C_{m+1}; r, s) \le \frac{s + p_m}{2}. \tag{4.3}
+\end{equation*}
+
+Moreover, refining $1/16$ to $\alpha_\infty$ gives $\mathrm{ones}(A_{m+1}; r, s) \le \alpha_\infty s + 3 p_m$ and $\mathrm{ones}(B_{m+1}; r, s) \ge (1 - \alpha_\infty) s - 3 p_m$.
+\end{lemma}
+
+\begin{proof}
+Write $r = d p_m + r'$ with $0 \le d < 2 m_m$ and $0 \le r' < p_m$, and set $\rho = p_m - r' \in \{1, \ldots, p_m\}$, so that $s = \rho + (2 m_m - 1 - d) p_m$ decomposes into the partial tail of length $\rho \le p_m$ in child slot $d$ followed by the complete child slots $j = d + 1, \ldots, 2 m_m - 1$.
+
+For $A_{m+1}$, at most two complete slots among $\{d + 1, \ldots, 2 m_m - 1\}$ are exceptional (slots $m_m$ and $m_m + 1$), each contributing at most $p_m$ ones, while every remaining complete slot equals $A_m$ and contributes $O_m(A) = \alpha_m p_m \le \alpha_\infty p_m \le p_m / 16$ ones by Proposition~3.2. Since the partial slot contributes at most $\rho \le p_m$ ones,
+\begin{equation*}
+\mathrm{ones}(A_{m+1}; r, s) \le p_m + 2 p_m + (2 m_m - 1 - d)\alpha_\infty p_m \le \alpha_\infty s + 3 p_m \le \frac{s}{16} + 3 p_m. \tag{4.4}
+\end{equation*}
+
+By the complementary symmetry $O_m(B) = (1 - \alpha_m) p_m \ge (1 - \alpha_\infty) p_m \ge (15/16) p_m$, in $B_{m+1}$ the partial slot contributes at least $0$ ones, the at most two exceptional slots reduce the count by at most $2 p_m$ relative to $(1 - \alpha_\infty) p_m$, and replacing $(2 m_m - 1 - d) p_m = s - \rho$ by $s$ subtracts at most $(1 - \alpha_\infty)\rho \le p_m$, giving $\mathrm{ones}(B_{m+1}; r, s) \ge (1 - \alpha_\infty) s - 3 p_m \ge (15/16) s - 3 p_m$.
+
+For $C_{m+1} = C_m D_m^{2 m_m - 1}$, every complete slot $j \ge d + 1 \ge 1$ equals $D_m$ and has \emph{exact} ones-count $O_m(D) = p_m / 2$ by Proposition~3.2, so the complete slots contribute $(s - \rho)/2$ ones, while the partial slot contributes $u \in [0, \rho]$. Hence $2 \, \mathrm{ones}(C_{m+1}; r, s) = 2 u + s - \rho \in [s - \rho, s + \rho] \subseteq [s - p_m, s + p_m]$, proving (4.3).
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\caption{Exhaustive local elimination of scale-$k$ three-block alignments ($k \ge 2$) for points $x \in W_{2/5, 3/5}$. Every point avoiding all five escape rules is trapped past a finite scale $k_0$ in one of the three countably rigid stabilization channels ($u^A_s$, $u^B_s$, or $T^r \omega^*$).}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lccl@{}}
+\toprule
+Alignment regime at $k \ge 2$ & Probe $N$ & Bound on $A_N \varphi(x)$ & Verdict in $(2/5, 3/5)$ \\
+\midrule
+$t_{0,k} = A$, $s_k \ge p_k / 4$ & $s_k$ & $\le 5/32 = 0.156250 < 2/5$ & Escapes below (Rule~1) \\
+$t_{0,k} = B$, $s_k \ge p_k / 4$ & $s_k$ & $\ge 27/32 = 0.843750 > 3/5$ & Escapes above (Rule~2) \\
+$s_k < p_k / 4$, $t_{1,k} = A$ & $s_k + p_k$ & $< 1/4 = 0.250000 < 2/5$ & Escapes below (Rule~3) \\
+$s_k < p_k / 4$, $t_{1,k} = B$ & $s_k + p_k$ & $> 3/4 = 0.750000 > 3/5$ & Escapes above (Rule~3) \\
+$t_{0,k} = C$, $t_{1,k} = A$ & $s_k + p_k$ & $\le 145/512 \approx 0.283203 < 2/5$ & Escapes below (Rule~4) \\
+$t_{0,k} = C$, $t_{1,k} = B$ & $s_k + p_k$ & $\ge 367/512 \approx 0.716797 > 3/5$ & Escapes above (Rule~4) \\
+$s_k < p_k / 4$, $t_{1,k} = C$, $t_{2,k} = A$ & $s_k + 2 p_k$ & $< 13/36 \approx 0.361111 < 2/5$ & Escapes below (Rule~5) \\
+$s_k < p_k / 4$, $t_{1,k} = C$, $t_{2,k} = B$ & $s_k + 2 p_k$ & $> 23/36 \approx 0.638889 > 3/5$ & Escapes above (Rule~5) \\
+$t_{0,k} \in \{A, B\}$, $s_k < p_k / 4$, $t_{1,k} = C$, $t_{2,k} = D$ & all $k \ge k_0$ & $d_k = 2 m_k - 1$, $s_{k+1} = s_k$ & Stabilizes to $u^A_s$ or $u^B_s$ \\
+$t_{0,k} = C$, $t_{1,k} = D$ & all $k \ge k_0$ & $t_{0,k+1} = C$, $r_{k+1} = r_k$ & Stabilizes to $T^r \omega^*$ \\
+$t_{0,k+1} = D$ & child $t_{0,k}$ & $t_{0,k} \in \{A, B\} \Rightarrow t_{0,k+1} = t_{0,k}$ & Impossible for $k \ge k_0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{lemma}\textnormal{(Five-rule escape lemma).}
+For $x \in X$ with coherent alignment $(r_k, t_{0,k}, t_{1,k}, t_{2,k})$ obeying $2/5 < A_N \varphi(x) < 3/5$ for every $N \ge \lfloor p_K / 4 \rfloor$ at some $K \in \mathbb{N}$. Then for every $k \ge \max(K, 2)$, letting $s_k = p_k - r_k$:
+\begin{enumerate}
+\item If $t_{0,k} = A$, then $4 s_k < p_k$.
+\item If $t_{0,k} = B$, then $4 s_k < p_k$.
+\item If $4 s_k < p_k$, then $t_{1,k} \notin \{A, B\}$.
+\item If $t_{0,k} = C$, then $t_{1,k} \notin \{A, B\}$.
+\item If $4 s_k < p_k$ and $t_{1,k} = C$, then $t_{2,k} \notin \{A, B\}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Write $k = m + 1$ with $m \ge 1$, so $m_m = 4^{m+2} \ge 64$ and $p_k = 2 m_m p_m \ge 128 p_m$. Note that $A_N \varphi(x) = \mathrm{ones}(x; 0, N) / N$ and $\lfloor p_K / 4 \rfloor \le \lfloor p_k / 4 \rfloor$.
+
+(1) If $t_{0,k} = A$ and $4 s_k \ge p_k$, then $s_k \ge \lfloor p_k / 4 \rfloor \ge \lfloor p_K / 4 \rfloor$ and $p_m \le p_k / 128 \le 4 s_k / 128 = s_k / 32$. By Lemma~4.2, $\mathrm{ones}(x; 0, s_k) = \mathrm{ones}(A_k; r_k, s_k) \le s_k / 16 + 3 s_k / 32 = (5/32) s_k$, so $A_{s_k} \varphi(x) \le 5/32 < 2/5$, a contradiction.
+
+(2) If $t_{0,k} = B$ and $4 s_k \ge p_k$, then $p_m \le s_k / 32$ and Lemma~4.2 gives $\mathrm{ones}(x; 0, s_k) = \mathrm{ones}(B_k; r_k, s_k) \ge (15/16) s_k - (3/32) s_k = (27/32) s_k$, so $A_{s_k} \varphi(x) \ge 27/32 > 3/5$, a contradiction.
+
+(3) Assume $4 s_k < p_k$ and probe at $N = s_k + p_k > p_k \ge \lfloor p_K / 4 \rfloor$, where $\mathrm{ones}(x; 0, N) = \mathrm{ones}(x; 0, s_k) + O_k(t_{1,k})$. If $t_{1,k} = A$, then $\mathrm{ones}(x; 0, N) \le s_k + p_k / 16$, and since $s_k < p_k / 4$ one checks $5(s_k + p_k / 16) = 5 s_k + (5/16) p_k = 2(s_k + p_k) + 3 s_k - (27/16) p_k < 2 N$ (in fact $A_N \varphi(x) < (1/4 + 1/16)/(5/4) = 1/4 < 2/5$), a contradiction. If $t_{1,k} = B$, then $\mathrm{ones}(x; 0, N) \ge (15/16) p_k > (3/4) N > (3/5) N$, a contradiction.
+
+(4) Assume $t_{0,k} = C$ and probe at $N = s_k + p_k$ with $1 \le s_k \le p_k$ and $p_m \le p_k / 128$. If $t_{1,k} = A$, then Lemma~4.2 gives $\mathrm{ones}(x; 0, N) \le (s_k + p_m)/2 + p_k / 16 \le s_k / 2 + (17/256) p_k$, whence $A_N \varphi(x) \le (1/2 + 17/256)/2 = 145/512 < 2/5$, a contradiction. If $t_{1,k} = B$, then $\mathrm{ones}(x; 0, N) \ge (s_k - p_m)/2 + (15/16) p_k \ge s_k / 2 + (239/256) p_k$, whence $A_N \varphi(x) \ge (1/2 + 239/256)/2 = 367/512 > 3/5$, a contradiction.
+
+(5) Assume $4 s_k < p_k$ and $t_{1,k} = C$, and probe at $N = s_k + 2 p_k$, where $\mathrm{ones}(x; 0, N) = \mathrm{ones}(x; 0, s_k) + p_k / 2 + O_k(t_{2,k})$. If $t_{2,k} = A$, then $\mathrm{ones}(x; 0, N) \le s_k + p_k / 2 + p_k / 16 = s_k + (9/16) p_k$, so $A_N \varphi(x) < (1/4 + 9/16)/(9/4) = 13/36 < 2/5$, a contradiction. If $t_{2,k} = B$, then $\mathrm{ones}(x; 0, N) \ge p_k / 2 + (15/16) p_k = (23/16) p_k > (23/36) N > (3/5) N$, a contradiction. Notice how Rule~5 eliminates the interior poison blocks $C_k B_k$ inside $A_{k+1}$ and $C_k A_k$ inside $B_{k+1}$.
+\end{proof}
+
+\subsection{Exact grand-orbit characterization and proof of Theorem~1.2}
+
+First verify that for every $s \in \mathbb{N}$, the branch sequences $u^{A,\mathrm{raw}}_s$ and $u^{B,\mathrm{raw}}_s$ from (3.7) belong to $X_0$ (\leandecl{branchSeqA\_\allowbreak{}mem\_\allowbreak{}subshiftSet}, \texttt{L4802}; \leandecl{branchSeqB\_\allowbreak{}mem\_\allowbreak{}subshiftSet}, \texttt{L4806}). Given $L \in \mathbb{N}$, let $k = \max(s, L)$, so $s < p_k$ and $L < p_k$. Inside $A_{k+1} = A_k^{m_k} C_k B_k A_k^{m_k - 2}$, child slot $m_k - 1$ equals $A_k$ and child slot $m_k$ equals $C_k$. Starting at position $m_k p_k - s$ inside $A_{k+1}$, the next $s$ symbols are the $s$-suffix of $A_k$ (which equals the $s$-suffix of $A_s$ by suffix stability since $k \ge s$), and the subsequent $p_k$ symbols are $C_k = \omega^*[0, p_k)$. Since $A_{k+1}$ appears in $\omega^*$ at offset $p_{k+2}$ by (3.6), $u^{A,\mathrm{raw}}_s[0, L) = \omega^*[p_{k+2} + m_k p_k - s, p_{k+2} + m_k p_k - s + L)$. Letting $L \to \infty$ gives $u^{A,\mathrm{raw}}_s \in X_0$, and replacing $A_{k+1}$ at offset $p_{k+2}$ by $B_{k+1}$ at offset $p_{k+2} + p_{k+1}$ gives $u^{B,\mathrm{raw}}_s \in X_0$. Denote the corresponding elements of $X$ by $u^A_s$ and $u^B_s$ (\leandecl{branchPointA}, \texttt{L4812}; \leandecl{branchPointB}, \texttt{L4815}). By (3.7) and suffix stability, $u^A_0 = u^B_0 = \omega^*$, $T(u^A_{s+1}) = u^A_s$, $T(u^B_{s+1}) = u^B_s$, and therefore $T^s(u^A_s) = T^s(u^B_s) = \omega^*$ for every $s \in \mathbb{N}$. Moreover, by induction on $k$ using $\mathrm{last}(A_{k+1}) = A_k$ and $\mathrm{last}(B_{k+1}) = B_k$, one has $A_k[p_k - 1] = 0$ and $B_k[p_k - 1] = 1$ for every $k \in \mathbb{N}$, so
+\begin{equation*}
+(u^A_s)_{s - 1} = 0, \qquad (u^B_s)_{s - 1} = 1 \qquad (s \ge 1). \tag{4.5}
+\end{equation*}
+
+\begin{theorem}\textnormal{(Three-branch grand-orbit theorem; \leandecl{grandOrbit}, \texttt{L4818}; \leandecl{genericPoints\_\allowbreak{}mu\_\allowbreak{}exact}, \texttt{L5193}).}
+The sets $\mathrm{Gen}(T, \mu)$, $\mathcal{O}_{\mathrm{gr}}(T, \omega^*)$, $W_{2/5, 3/5}$, and $U = \{T^r \omega^* : r \ge 0\} \cup \{u^A_s : s \ge 1\} \cup \{u^B_s : s \ge 1\}$ are all equal. Furthermore, the three branches in $U$ are pairwise disjoint, the three parametrizations $r \mapsto T^r \omega^*$, $s \mapsto u^A_{s+1}$, and $s \mapsto u^B_{s+1}$ are injective on $\mathbb{N}$, and $T^{-1}(\{\omega^*\}) = \{u^A_1, u^B_1\}$ with $u^A_1 \neq u^B_1$.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1 (Cyclic chain of inclusions).} Since $T^r \omega^*$ satisfies $T^0(T^r \omega^*) = T^r \omega^*$ and $u^A_s, u^B_s$ satisfy $T^s(u^A_s) = T^s(u^B_s) = T^0 \omega^*$, one has $U \subseteq \mathcal{O}_{\mathrm{gr}}(T, \omega^*)$. Next, by Proposition~3.6 and iterative application of Lemma~2.1 (both forward and backward), every $x \in X$ with $T^a x = T^b \omega^*$ lies in $\mathrm{Gen}(T, \mu)$, so $\mathcal{O}_{\mathrm{gr}}(T, \omega^*) \subseteq \mathrm{Gen}(T, \mu)$. If $x \in \mathrm{Gen}(T, \mu)$, then $\lim_{N \to \infty} A_N \varphi(x) = \int_X \varphi \, d\mu = 1/2$ by Proposition~3.5; since $2/5 < 1/2 < 3/5$, there exists $K_0 \in \mathbb{N}$ such that $2/5 < A_N \varphi(x) < 3/5$ for all $N \ge K_0$, giving $\mathrm{Gen}(T, \mu) \subseteq W_{2/5, 3/5}$.
+
+To close the cycle $W_{2/5, 3/5} \subseteq U$, let $x \in W_{2/5, 3/5}$ with threshold $K_0$, choose $K \in \mathbb{N}$ such that $\lfloor p_K / 4 \rfloor \ge K_0$, let $(r_k, t_{0,k}, t_{1,k}, t_{2,k})$ be a coherent alignment for $x$ from Lemma~4.1, and set $k_0 = \max(K, 2)$. Then Lemma~4.3 applies at every scale $k \ge k_0$, yielding two one-step upward rigidity implications in terms of the child index $d_k = \lfloor r_{k+1} / p_k \rfloor \in \{0, \ldots, 2 m_k - 1\}$:
+\begin{itemize}
+\item \emph{Case AB ($t_{0,k} \in \{A, B\}$).} Rules~1--3 of Lemma~4.3 give $4 s_k < p_k$ and $t_{1,k} \notin \{A, B\}$. Since $(t_{0,k}, t_{1,k}) \in \mathrm{Adj}$ and $(A, D), (B, D) \notin \mathrm{Adj}$, necessarily $t_{1,k} = C$. This forces $d_k = 2 m_k - 1$: otherwise $d_k + 1 < 2 m_k$, so $t_{1,k} = C$ is child $d_k + 1 \ge 1$ of $(t_{0,k+1})_{k+1}$. Inspecting (3.3)--(3.4), $C_k$ never appears at any slot $j \ge 1$ of $C_{k+1}$ or $D_{k+1}$, and appears in $A_{k+1}$ and $B_{k+1}$ solely at slot $j = m_k$. Hence $t_{0,k+1} \in \{A, B\}$ and $d_k = m_k - 1$. Since $m_k \ge 16$, one has $d_k + 2 = m_k + 1 < 2 m_k$, so by Lemma~4.1(3) $t_{2,k}$ is child $m_k + 1$ of $(t_{0,k+1})_{k+1}$, which is $B$ (if $t_{0,k+1} = A$) or $A$ (if $t_{0,k+1} = B$). Either possibility contradicts Rule~5 of Lemma~4.3. Therefore $d_k = 2 m_k - 1$. From $r_{k+1} = (2 m_k - 1) p_k + r_k$ it follows that $s_{k+1} = p_{k+1} - r_{k+1} = p_k - r_k = s_k$. Moreover, $t_{1,k} = C$ equals $\mathrm{first}(t_{1,k+1})$, so (3.5) forces $t_{1,k+1} = C$. Finally, $(t_{0,k+1}, C) \in \mathrm{Adj}$ rules out $t_{0,k+1} \in \{C, D\}$, while $t_{0,k} = \mathrm{last}(t_{0,k+1})$ with (3.5) gives $t_{0,k+1} = t_{0,k}$.
+\item \emph{Case C ($t_{0,k} = C$).} Rule~4 gives $t_{1,k} \notin \{A, B\}$, and $(C, C) \notin \mathrm{Adj}$, so $t_{1,k} = D$. By (3.5), $C$ never equals $\mathrm{last}(t)$ for any $t \in \mathcal{T}$, so $d_k \neq 2 m_k - 1$, that is $d_k + 1 < 2 m_k$, and $(t_{0,k}, t_{1,k}) = (C, D)$ is the consecutive child pair at slots $(d_k, d_k + 1)$ of $(t_{0,k+1})_{k+1}$. Inspecting (3.3)--(3.4), $D_k$ never appears as a child of $A_{k+1}$, $B_{k+1}$, or $D_{k+1}$, while in $C_{k+1} = C_k D_k^{2 m_k - 1}$ the label $C_k$ appears only at slot $0$. Thus $t_{0,k+1} = C$, $d_k = 0$, and $r_{k+1} = r_k$.
+\end{itemize}
+
+Now examine $t_{0, k_1}$ at $k_1 = k_0 + 1$:
+\begin{itemize}
+\item If $t_{0, k_1} = C$, iterating Case C shows $t_{0, k_1 + j} = C$ and $r_{k_1 + j} = r$ (where $r = r_{k_1}$) for all $j \ge 0$. For any $n \in \mathbb{N}$, choosing $j$ with $r + n < p_{k_1 + j}$ gives $x_n = C_{k_1 + j}[r + n] = \omega^*_{r + n} = (T^r \omega^*)_n$, so $x = T^r \omega^* \in U$.
+\item If $t_{0, k_1} = A$, iterating Case AB shows $t_{0, k_1 + j} = A$, $t_{1, k_1 + j} = C$, and $s_{k_1 + j} = s$ (where $s = s_{k_1} \ge 1$) for all $j \ge 0$. For $0 \le n < s$, choosing $j = s$ gives $x_n = A_{k_1 + s}[p_{k_1 + s} - s + n] = A_s[p_s - s + n] = (u^A_s)_n$; for $n \ge s$, choosing $j$ with $n - s < p_{k_1 + j}$ gives $x_n = C_{k_1 + j}[n - s] = \omega^*_{n - s} = (u^A_s)_n$. Hence $x = u^A_s \in U$.
+\item If $t_{0, k_1} = B$, the exact same argument gives $x = u^B_s \in U$ with $s = s_{k_1} \ge 1$.
+\item The case $t_{0, k_1} = D$ is impossible: every child of $D_{k_0 + 1} = (A_{k_0} B_{k_0})^{m_{k_0}}$ lies in $\{A, B\}$, so $t_{0, k_0} \in \{A, B\}$, and Case AB at scale $k_0$ then forces $t_{0, k_1} = t_{0, k_0} \in \{A, B\}$, contradicting $t_{0, k_1} = D$.
+\end{itemize}
+
+This proves $W_{2/5, 3/5} \subseteq U$ and hence $\mathrm{Gen}(T, \mu) = \mathcal{O}_{\mathrm{gr}}(T, \omega^*) = W_{2/5, 3/5} = U$.
+
+\emph{Step 2 (Aperiodicity, disjointness, injectivity, and preimage of $\omega^*$).} First verify that $\omega^*$ is not eventually periodic: if $T^a \omega^* = T^b \omega^*$ with $a < b$, set $q = b - a \ge 1$, so $\omega^*_{n + q} = \omega^*_n$ for all $n \ge a$, and hence $\omega^*_{n + t q} = \omega^*_n$ for all $n \ge a$ and $t \ge 1$. Choose $k \ge 1$ so large that $p_k > \max(a, 4 q)$, and let $t = \lfloor p_k / q \rfloor + 1$, so $p_k < t q \le p_k + q$. By (3.6), $\omega^*[p_{k+1}, p_{k+1} + p_k) = A_k$ and $\omega^*[p_{k+1} + p_k, p_{k+1} + 2 p_k) = B_k$. Since $p_{k+1} > p_k > a$, the identity $\omega^*_{p_{k+1} + i} = \omega^*_{p_{k+1} + t q + i}$ holds for all $0 \le i < 2 p_k - t q$, equating a prefix of $A_k$ of length $L_0 = 2 p_k - t q \ge p_k - q$ with the suffix $B_k[t q - p_k, p_k)$ of $B_k$ of the same length. The prefix of $A_k$ has at most $O_k(A) \le p_k / 16$ ones, whereas the suffix of $B_k$ omits $t q - p_k \le q < p_k / 4$ coordinates of $B_k$ and therefore has at least $O_k(B) - q > (15/16 - 1/4) p_k = (11/16) p_k$ ones, a contradiction.
+
+Thus $T^a \omega^* = T^b \omega^*$ implies $a = b$, proving injectivity of $r \mapsto T^r \omega^*$. If $T^r \omega^* = u^A_s$ with $s \ge 1$, applying $T^s$ yields $T^{r + s} \omega^* = \omega^* = T^0 \omega^*$, contradicting $r + s \ge 1$; hence $\{T^r \omega^* : r \ge 0\}$ is disjoint from $\{u^A_s : s \ge 1\}$, and identically from $\{u^B_s : s \ge 1\}$. If $u^A_s = u^A_{s'}$ with $1 \le s < s'$, applying $T^s$ gives $\omega^* = u^A_{s' - s}$ with $s' - s \ge 1$, already ruled out; thus $s \mapsto u^A_{s+1}$ and $s \mapsto u^B_{s+1}$ are injective. If $u^A_s = u^B_{s'}$ with $s, s' \ge 1$, then $s = s'$ (otherwise, say $s < s'$, applying $T^s$ gives $\omega^* = u^B_{s' - s}$), and evaluating at coordinate $s - 1$ via (4.5) yields $0 = (u^A_s)_{s - 1} = (u^B_s)_{s - 1} = 1$, a contradiction. Finally, $T(u^A_1) = u^A_0 = \omega^*$ and $T(u^B_1) = u^B_0 = \omega^*$ with $u^A_1 \neq u^B_1$; conversely, if $T x = \omega^*$, then $x \in \mathcal{O}_{\mathrm{gr}}(T, \omega^*) = U$, and applying $T$ to each of the three branches gives $T(T^r \omega^*) = T^{r+1} \omega^* \neq \omega^*$, $T(u^A_s) = u^A_{s-1}$ (equal to $\omega^*$ only for $s = 1$), and $T(u^B_s) = u^B_{s-1}$ (equal to $\omega^*$ only for $s = 1$). Hence $T^{-1}(\{\omega^*\}) = \{u^A_1, u^B_1\}$.
+\end{proof}
+
+\begin{lemma}\textnormal{(Atomlessness of invariant probability measures on $(X, T)$).}
+For every $\nu \in \mathcal{M}_T(X)$ and every $z \in X$, one has $\nu(\{z\}) = 0$.
+\end{lemma}
+
+\begin{proof}
+First observe that no point $z \in X$ is periodic: if $T^q z = z$ with $q \ge 1$, then the finite set $\{z, T z, \ldots, T^{q-1} z\}$ is nonempty, closed, and positively $T$-invariant, so minimality (Proposition~3.1) forces $X = \{z, T z, \ldots, T^{q-1} z\}$ to be finite, contradicting the injectivity of $r \mapsto T^r \omega^*$ from Theorem~4.4. It follows that the forward iterates $z_k = T^k z$ ($k \ge 0$) are pairwise distinct, since $T^m z = T^n z$ with $m < n$ would make $T^m z$ periodic of period $n - m \ge 1$. Because $T_* \nu = \nu$ and $z_k \in T^{-1}(\{z_{k+1}\})$, one has $\nu(\{z_{k+1}\}) = \nu(T^{-1}(\{z_{k+1}\})) \ge \nu(\{z_k\})$ for every $k \ge 0$, so induction gives $\nu(\{z_k\}) \ge \nu(\{z\})$. For every $M \ge 1$, pairwise disjointness of $\{z_0\}, \ldots, \{z_{M-1}\}$ yields
+\begin{equation*}
+M \, \nu(\{z\}) \le \sum_{k=0}^{M-1} \nu(\{z_k\}) = \nu\left(\bigcup_{k=0}^{M-1} \{z_k\}\right) \le \nu(X) = 1. \tag{4.6}
+\end{equation*}
+
+Letting $M \to \infty$ forces $\nu(\{z\}) = 0$.
+\end{proof}
+
+\begin{corollary}\textnormal{(Theorem~1.2; \leandecl{genericPoints\_\allowbreak{}mu\_\allowbreak{}fsigma\_\allowbreak{}not\_\allowbreak{}gdelta}, \texttt{L5435}, and \leandecl{exists\_\allowbreak{}minimal\_\allowbreak{}genericPoints\_\allowbreak{}isFSigma\_\allowbreak{}not\_\allowbreak{}isGDelta}, \texttt{L5484}).}
+On the minimal compact metric system $(X, T)$, the measure $\mu$ lies in $\mathcal{M}_T(X)$ and $\mathrm{Gen}(T, \mu)$ is $F_\sigma$, not $G_\delta$, countably infinite, and $\nu$-null for every $\nu \in \mathcal{M}_T(X)$; consequently $\mu$ is not ergodic.
+\end{corollary}
+
+\begin{proof}
+By Theorem~4.4, $\mathrm{Gen}(T, \mu)$ is the union of three countable ranges and contains the injective image $\{T^r \omega^* : r \in \mathbb{N}\}$, so it is countably infinite and nonempty. Writing $\mathrm{Gen}(T, \mu) = \{z_n : n \in \mathbb{N}\} = \bigcup_{n=0}^\infty \{z_n\}$ exhibits $\mathrm{Gen}(T, \mu)$ as an $F_\sigma$ set because singletons in a metric space are closed. Suppose toward a contradiction that $\mathrm{Gen}(T, \mu)$ is $G_\delta$. By Proposition~2.4 (with Propositions~3.1 and 3.5), either $\mathrm{Gen}(T, \mu) = \emptyset$ (contradicting $\omega^* \in \mathrm{Gen}(T, \mu)$) or $\mathrm{Gen}(T, \mu) = X$. In the latter case, Proposition~2.5(3) implies $\mu_A = \mu$, contradicting $\int_X \varphi \, d\mu_A = \alpha_\infty < 1/16 < 1/2 = \int_X \varphi \, d\mu$ (Propositions~3.2 and 3.5). Hence $\mathrm{Gen}(T, \mu)$ is not $G_\delta$. For every $\nu \in \mathcal{M}_T(X)$, countable subadditivity and Lemma~4.5 give $\nu(\mathrm{Gen}(T, \mu)) \le \sum_{n=0}^\infty \nu(\{z_n\}) = 0$. If $\mu$ were ergodic, Proposition~2.8(3) would give $\mu(\mathrm{Gen}(T, \mu)) = 1$, contradicting $\mu(\mathrm{Gen}(T, \mu)) = 0$. Taking $(X, T, \mu)$ yields Theorem~1.2 in full.
+\end{proof}
+
+\section{Single-Observable Genericity, Three-Point Spectrum, and the Choquet Simplex}
+
+\subsection{Extreme-density rigidity and the three-point spectrum}
+
+A notable structural feature of the four-block substitution is that the single binary coordinate observable $\varphi = \mathbf{1}_{[1]}$ controls the convergence of \emph{all} continuous observables whenever $A_N \varphi(x)$ converges.
+
+\begin{lemma}\textnormal{(Extreme ones-density implies full genericity).}
+Whenever $x \in X$ satisfies $\lim_{N \to \infty} A_N \varphi(x) = \alpha_\infty$, one has $x \in \mathrm{Gen}(T, \mu_A)$. Symmetrically, if $\lim_{N \to \infty} A_N \varphi(x) = 1 - \alpha_\infty$, then $x \in \mathrm{Gen}(T, \mu_B)$.
+\end{lemma}
+
+\begin{proof}
+Consider the $\mu_A$ case (the $\mu_B$ case is obtained identically by substituting $1 - \varphi$, which exchanges $O_k(A)$ and $O_k(B)$). By Lemma~3.4, it suffices to show that $\lim_{N \to \infty} A_N \mathbf{1}_{[u]}(x) = a_\infty(u)$ for every $L \ge 1$ and $u \in \{0, 1\}^L$. Fix $\delta \in (0, 1)$, and choose scale $k \ge 1$ so large that $p_k \ge L$, $|a_k(u) - a_\infty(u)| < \delta$, $L / p_k < \delta$, and $\alpha_\infty - \alpha_k < \delta$. Let $N \ge p_{k+1}$. Since $x \in X_0$, the prefix $x[0, N + L)$ occurs inside $\omega^*$, so dividing the ambient offset by $p_{k+1}$ tiles $x[0, N)$ into a partial initial block of length $< p_{k+1}$, $M$ complete consecutive level-$k$ blocks $W^{(0)}, \ldots, W^{(M-1)}$ (obtained by unpacking the $\ge \lfloor N / p_{k+1} \rfloor - 1$ complete level-$(k+1)$ blocks into level-$k$ child slots), and a partial trailing block of length $< p_{k+1}$, where $0 \le N - M p_k < 2 p_{k+1}$.
+
+For each $q \in \{0, \ldots, M - 1\}$, let $t_q \in \mathcal{T}$ be the species of $W^{(q)}$. Partition $\{0, \ldots, M - 1\}$ into $I_A = \{q : t_q = A\}$ and $I_{\neq A} = \{q : t_q \neq A\}$. Every $q \in I_A$ contributes $O_k(A) = \alpha_k p_k$ ones, whereas every $q \in I_{\neq A}$ satisfies $t_q \in \{B, C, D\}$ and therefore contributes at least $\min(1 - \alpha_k, 1/2) p_k = (1/2) p_k$ ones by Proposition~3.2. Because $\alpha_k < \alpha_\infty < 1/16$, for every $q \in I_{\neq A}$ the excess ones-density over $\alpha_k$ is at least $1/2 - 1/16 = 7/16$. Hence
+\begin{equation*}
+\mathrm{ones}(x; 0, N) \ge \sum_{q=0}^{M-1} O_k(t_q) \ge M \alpha_k p_k + \frac{7}{16} |I_{\neq A}| p_k. \tag{5.1}
+\end{equation*}
+
+Dividing by $N$ and using $M p_k \ge N - 2 p_{k+1}$ gives
+\begin{equation*}
+\frac{7}{16} \frac{|I_{\neq A}| p_k}{N} \le A_N \varphi(x) - \alpha_k + \frac{2 p_{k+1}}{N} \le \bigl(A_N \varphi(x) - \alpha_\infty\bigr) + (\alpha_\infty - \alpha_k) + \frac{2 p_{k+1}}{N}. \tag{5.2}
+\end{equation*}
+
+Since $A_N \varphi(x) \to \alpha_\infty$, for all $N$ sufficiently large both $|A_N \varphi(x) - \alpha_\infty| < \delta$ and $2 p_{k+1} / N < \delta$, so (5.2) implies $|I_{\neq A}| p_k / N < (16/7)(3 \delta) < 7 \delta$. Counting occurrences of $u$ in $x[0, N)$ across the $M$ level-$k$ slots (with at most $L$ seam errors per slot, $|p_k a_k(u) - \mathrm{occ}_u(A_k)| \le L$ on $I_A$, at most $p_k$ variation on each slot of $I_{\neq A}$, and at most $2 p_{k+1}$ boundary terms) and using $M L / N \le L / p_k$ and $4 p_{k+1} / N < 2 \delta$ gives
+\begin{equation*}
+\left|A_N \mathbf{1}_{[u]}(x) - a_\infty(u)\right| \le |a_k(u) - a_\infty(u)| + \frac{|I_{\neq A}| p_k}{N} + \frac{2 L}{p_k} + \frac{4 p_{k+1}}{N} < 12 \delta \tag{5.3}
+\end{equation*}
+
+for all sufficiently large $N$. Since $\delta > 0$ was arbitrary, $A_N \mathbf{1}_{[u]}(x) \to a_\infty(u)$.
+\end{proof}
+
+\begin{lemma}\textnormal{(Elimination of the spectral gaps $(\alpha_\infty, 2/5]$ and $[3/5, 1 - \alpha_\infty)$).}
+For every $x \in X$ and every $\lambda \in (\alpha_\infty, 2/5] \cup [3/5, 1 - \alpha_\infty)$, the Birkhoff averages $A_N \varphi(x)$ do not converge to $\lambda$.
+\end{lemma}
+
+\begin{proof}
+Suppose toward a contradiction that $A_N \varphi(x) \to \lambda$ with $\lambda \in (\alpha_\infty, 2/5]$ (the upper gap $[3/5, 1 - \alpha_\infty)$ is entirely symmetric). Set $\eta = \min((\lambda - \alpha_\infty)/4, 1/40) > 0$, so that
+\begin{equation*}
+\alpha_\infty + 3 \eta \le \lambda - \eta, \qquad \lambda + \eta \le \frac{2}{5} + \frac{1}{40} = \frac{17}{40} < \frac{19}{40}, \qquad \frac{\eta}{2} \le \frac{1}{80}. \tag{5.4}
+\end{equation*}
+
+Choose $K_0 \ge 1$ such that $(\lambda - \eta) N < \mathrm{ones}(x; 0, N) < (\lambda + \eta) N$ for all $N \ge K_0$. Choose a coherent alignment $(r_k, t_{0,k}, t_{1,k}, t_{2,k})$ for $x$ (Lemma~4.1), and pick $m \ge 1$ so large that for every $j \ge m$, setting $p = p_{j+1}$ and $p' = p_j$, one has $(\eta / 2) p > K_0$, $3 p' < (\eta^2 / 2) p$ (since $p' / p = 1/(2 m_j) = 2^{-1} 4^{-(j+2)} \to 0$), and $\alpha_\infty - \alpha_{j+1} < \eta$.
+
+It follows that $t_{0, j+1} \notin \{A, B, C\}$ for every $j \ge m$. First verify $s = p - r_{j+1} \ge (\eta / 2) p$. If instead $s < (\eta / 2) p \le p / 80$, probe at $N = s + p > p > K_0$, where $(\lambda - \eta)(s + p) < \mathrm{ones}(x; 0, s) + O_{j+1}(t_{1, j+1}) < (\lambda + \eta)(s + p)$:
+\begin{itemize}
+\item If $t_{1, j+1} = A$, then $\mathrm{ones}(x; 0, s) + O_{j+1}(A) \le s + \alpha_\infty p < (\alpha_\infty + \eta / 2) p < (\alpha_\infty + 3 \eta) p \le (\lambda - \eta)(s + p)$, a contradiction.
+\item If $t_{1, j+1} \in \{B, C, D\}$, then $O_{j+1}(t_{1, j+1}) \ge p / 2$, whereas the product $(\lambda + \eta)(s + p)$ is at most $(19/40)(81/80) p = (1539/3200) p < p / 2$, a contradiction.
+\end{itemize}
+
+Thus $s \ge (\eta / 2) p > K_0$, and consequently $3 p' < (\eta^2 / 2) p \le \eta s$. Now probe at $N = s$:
+\begin{itemize}
+\item If $t_{0, j+1} = A$, the refined bound of Lemma~4.2 gives $\mathrm{ones}(x; 0, s) \le \alpha_\infty s + 3 p' < (\alpha_\infty + \eta) s < (\alpha_\infty + 3 \eta) s \le (\lambda - \eta) s$, a contradiction.
+\item If $t_{0, j+1} = B$, Lemma~4.2 gives $\mathrm{ones}(x; 0, s) \ge (1 - \alpha_\infty) s - 3 p' > (15/16 - 1/40) s = (73/80) s > (19/40) s \ge (\lambda + \eta) s$, a contradiction.
+\item If $t_{0, j+1} = C$, Lemma~4.2 gives $\mathrm{ones}(x; 0, s) \ge (s - p')/2 > (1/2 - \eta / 6) s > (19/40) s \ge (\lambda + \eta) s$, a contradiction.
+\end{itemize}
+
+Therefore $t_{0, j+1} \notin \{A, B, C\}$ for every $j \ge m$. Applying this at $j = m + 1$ forces $t_{0, m+2} = D$. By Lemma~4.1(3), $t_{0, m+1}$ is a child of $D_{m+2} = (A_{m+1} B_{m+1})^{m_{m+1}}$, so $t_{0, m+1} \in \{A, B\}$, contradicting $t_{0, m+1} \notin \{A, B, C\}$ at $j = m$. The upper gap $\lambda \in [3/5, 1 - \alpha_\infty)$ fails identically with $\eta = \min((1 - \alpha_\infty - \lambda)/4, 1/40)$, using $\lambda - \eta \ge 23/40 > 21/40$ and $\lambda + \eta \le 1 - \alpha_\infty - 3 \eta$.
+\end{proof}
+
+\begin{theorem}\textnormal{(Single-observable genericity and three-point spectrum; \leandecl{birkhoff\_\allowbreak{}oneObs\_\allowbreak{}spectrum\_\allowbreak{}and\_\allowbreak{}genericPoints}, \texttt{L6175}).}
+Identities (1.7)--(1.10) hold on $(X, T)$, and the three generic sets $\mathrm{Gen}(T, \mu_A)$, $\mathrm{Gen}(T, \mu)$, and $\mathrm{Gen}(T, \mu_B)$ are pairwise disjoint.
+\end{theorem}
+
+\begin{proof}
+Proposition~3.5 and Lemma~5.1 yield (1.7) and (1.8); Proposition~3.5 and Theorem~4.4 ($\mathrm{Gen}(T, \mu) = W_{2/5, 3/5}$, since $A_N \varphi(x) \to 1/2$ implies $x \in W_{2/5, 3/5}$) yield (1.9). Pairwise disjointness is immediate from uniqueness of limits in $\mathbb{R}$ and $\alpha_\infty < 1/2 < 1 - \alpha_\infty$.
+
+For the exact spectrum (1.10), let $c \in \mathbb{R}$ with $A_N \varphi(x) \to c$ for some $x \in X$; every value $c \notin \{\alpha_\infty, 1/2, 1 - \alpha_\infty\}$ is ruled out as follows:
+\begin{itemize}
+\item If $c \in (2/5, 3/5)$, then $x \in W_{2/5, 3/5} = \mathrm{Gen}(T, \mu)$ by Theorem~4.4, forcing $c = 1/2$.
+\item If $c \in (\alpha_\infty, 2/5] \cup [3/5, 1 - \alpha_\infty)$, Lemma~5.2 yields a contradiction.
+\item If $c < \alpha_\infty$, noting that each level-$k$ block $t_k$ obeys $O_k(t) \ge O_k(A) = \alpha_k p_k$ (as $\alpha_k < 1/16 < 1/2 < 1 - \alpha_k$), tiling $x[0, N)$ into level-$k$ blocks gives $\liminf_{N \to \infty} A_N \varphi(x) \ge \alpha_k$ for all $k \ge 0$, and letting $k \to \infty$ gives $c \ge \alpha_\infty$; symmetrically, $O_k(t) \le (1 - \alpha_k) p_k$ forces $c \le 1 - \alpha_\infty$.
+\end{itemize}
+
+Conversely, $1/2$ is realized by $\omega^* \in \mathrm{Gen}(T, \mu)$ (Proposition~3.6). To see that $\alpha_\infty$ is realized, apply Proposition~2.8(1) to $\varphi$ and $\mu_A \in \mathcal{M}_T(X)$: for $\mu_A$-almost every $x \in X$, the limit $g(x) = \lim_{N \to \infty} A_N \varphi(x)$ exists and therefore belongs to $\{\alpha_\infty, 1/2, 1 - \alpha_\infty\}$. If $\mu_A(\{g = \alpha_\infty\}) = 0$, then $g(x) \ge 1/2$ $\mu_A$-almost everywhere, so dominated convergence gives $\alpha_\infty = \int_X \varphi \, d\mu_A = \int_X g \, d\mu_A \ge 1/2$, contradicting $\alpha_\infty < 1/16$. Thus $\{g = \alpha_\infty\} = \mathrm{Gen}(T, \mu_A)$ has positive $\mu_A$-measure (hence is nonempty); symmetrically, $\{g = 1 - \alpha_\infty\} = \mathrm{Gen}(T, \mu_B)$ has positive $\mu_B$-measure (hence is nonempty), realizing $1 - \alpha_\infty$.
+\end{proof}
+
+\subsection{Complete Choquet simplex and generic-point dichotomy}
+
+\begin{theorem}\textnormal{(Choquet simplex and generic-point classification; \leandecl{choquet\_\allowbreak{}simplex\_\allowbreak{}and\_\allowbreak{}genericPoints\_\allowbreak{}dichotomy}, \texttt{L6596}).}
+All assertions of Theorem~1.3(2)--(3) hold.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1 (Simplex identification).} Let $\nu \in \mathcal{M}_T(X)$. By Proposition~2.3, $\mathrm{Gen}(T, \mu_A)$ and $\mathrm{Gen}(T, \mu_B)$ are Borel sets, and by Theorem~5.3 they are disjoint. Applying Proposition~2.8(1) to $\varphi$ under $\nu$ and recalling that $\nu(\mathrm{Gen}(T, \mu)) = 0$ by Corollary~4.6, Theorem~5.3 implies that for $\nu$-almost every $x \in X$, $A_N \varphi(x)$ converges to an element of $\{\alpha_\infty, 1 - \alpha_\infty\}$, so $x \in \mathrm{Gen}(T, \mu_A) \sqcup \mathrm{Gen}(T, \mu_B)$. Set $t = \nu(\mathrm{Gen}(T, \mu_B)) \in [0, 1]$; then $\nu(\mathrm{Gen}(T, \mu_A)) = 1 - t$. For every $f \in C(X, \mathbb{R})$, $|A_N f| \le \|f\|_\infty$ and $A_N f(x)$ converges $\nu$-almost everywhere to
+\begin{equation*}
+h_f(x) = \left(\int_X f \, d\mu_A\right) \mathbf{1}_{\mathrm{Gen}(T, \mu_A)}(x) + \left(\int_X f \, d\mu_B\right) \mathbf{1}_{\mathrm{Gen}(T, \mu_B)}(x). \tag{5.5}
+\end{equation*}
+
+By $T$-invariance of $\nu$ and bounded convergence,
+\begin{equation*}
+\int_X f \, d\nu = \lim_{N \to \infty} \int_X A_N f \, d\nu = \int_X h_f \, d\nu = (1 - t) \int_X f \, d\mu_A + t \int_X f \, d\mu_B = \int_X f \, d\mu_t. \tag{5.6}
+\end{equation*}
+
+Hence $\nu = \mu_t$. Uniqueness of $t \in [0, 1]$ follows from Proposition~3.5: $\int_X \varphi \, d\mu_t = \alpha_\infty + t(1 - 2 \alpha_\infty)$ with $1 - 2 \alpha_\infty > 7/8 > 0$. Combined with Proposition~3.5, $\mathcal{M}_T(X) = \{\mu_t : t \in [0, 1]\}$.
+
+\emph{Step 2 (Ergodicity and extreme points).} To see that $\mu_A$ is ergodic, let $E \in \mathcal{B}(X)$ satisfy $T^{-1}(E) = E$ with $0 < p < 1$, where $p = \mu_A(E)$. Then the normalized restrictions $\nu_1 = p^{-1} \mu_A(\cdot \cap E)$ and $\nu_2 = (1 - p)^{-1} \mu_A(\cdot \cap (X \setminus E))$ both lie in $\mathcal{M}_T(X)$, so Step 1 yields $t_1, t_2 \in [0, 1]$ with $\nu_1 = \mu_{t_1}$ and $\nu_2 = \mu_{t_2}$. Since $\mu_A = p \nu_1 + (1 - p) \nu_2 = \mu_{p t_1 + (1 - p) t_2}$, uniqueness of the parameter gives $p t_1 + (1 - p) t_2 = 0$; since $p, 1 - p > 0$ and $t_1, t_2 \ge 0$, one gets $t_1 = 0$, so $\nu_1 = \mu_A$ and $\mu_A(E) = \nu_1(E) = p^{-1} \mu_A(E) = 1$, contradicting $p < 1$. Thus $\mu_A(E) \in \{0, 1\}$, proving ergodicity of $\mu_A$; identically, $\mu_B$ is ergodic ($p t_1 + (1 - p) t_2 = 1$ forces $t_1 = 1$). Conversely, let $\nu \in \mathcal{M}_T(X)$ be ergodic, and write $\nu = \mu_t$ with $t \in [0, 1]$. By Proposition~2.8(3), $\mu_t(\mathrm{Gen}(T, \mu_t)) = 1$, so $\mathrm{Gen}(T, \mu_t)$ contains some point $x$, whence $\int_X \varphi \, d\mu_t = \lim_{N \to \infty} A_N \varphi(x) \in \{\alpha_\infty, 1/2, 1 - \alpha_\infty\}$ by (1.10). Therefore $t \in \{0, 1/2, 1\}$; since $\mu_{1/2} = \mu$ is not ergodic by Corollary~4.6, $t \in \{0, 1\}$ and $\nu \in \{\mu_A, \mu_B\}$.
+
+\emph{Step 3 (Generic sets across the simplex).} If $t \in (0, 1) \setminus \{1/2\}$, then $\int_X \varphi \, d\mu_t = (1 - t)\alpha_\infty + t(1 - \alpha_\infty)$ lies strictly between $\alpha_\infty$ and $1 - \alpha_\infty$ and differs from $1/2$, so it lies outside $\{\alpha_\infty, 1/2, 1 - \alpha_\infty\}$; by (1.10), $\mathrm{Gen}(T, \mu_t) = \emptyset$. For the ergodic measures $\mu_A$ and $\mu_B$, Proposition~2.8(3) gives $\mu_A(\mathrm{Gen}(T, \mu_A)) = 1$ and $\mu_B(\mathrm{Gen}(T, \mu_B)) = 1$, while disjointness (Theorem~5.3) gives $\mu_B(\mathrm{Gen}(T, \mu_A)) \le \mu_B(X \setminus \mathrm{Gen}(T, \mu_B)) = 0$ and $\mu_A(\mathrm{Gen}(T, \mu_B)) = 0$. If $\mathrm{Gen}(T, \mu_A)$ were countable, Lemma~4.5 would give $\mu_A(\mathrm{Gen}(T, \mu_A)) = 0 \neq 1$; thus $\mathrm{Gen}(T, \mu_A)$, $\mathrm{Gen}(T, \mu_B)$, and their superset $X$ are all uncountable. Finally, $\mathrm{Gen}(T, \mu_A)$ is nonempty and omits $\omega^* \in \mathrm{Gen}(T, \mu)$, so by Proposition~2.4 it is not $G_\delta$; identically, $\mathrm{Gen}(T, \mu_B)$ is not $G_\delta$.
+\end{proof}
+
+\section{Invertible Homeomorphism and Continuum-Cardinality Product Extensions}
+
+\subsection{The bilateral minimal homeomorphism $(\widehat{X}, \widehat{T}, \widehat{\mu})$}
+
+Define the bilateral inverse-limit subshift set (\leandecl{twoSidedSet}, \texttt{L6845})
+\begin{equation*}
+\widehat{X}_0 = \left\{y \in \{0, 1\}^{\mathbb{Z}} : \forall k \in \mathbb{Z},\; (n \mapsto y_{k + n}) \in X_0\right\}, \tag{6.1}
+\end{equation*}
+
+and let $\widehat{X}$ be the subspace of $\{0, 1\}^{\mathbb{Z}}$ (\leandecl{TwoSidedSubshift}, \texttt{L6849}). Because $X_0$ is closed in $\{0, 1\}^{\mathbb{N}}$, $\widehat{X}_0$ is a closed subset of the compact space $\{0, 1\}^{\mathbb{Z}}$, and embedding $\mathbb{Z}$ bijectively into $\mathbb{N}$ transfers the Cantor product metric from $\{0, 1\}^{\mathbb{N}}$ to a compatible compact metric on $\widehat{X}$ with its Borel $\sigma$-algebra. Clearly $\widehat{X}_0$ is invariant under both $y \mapsto (k \mapsto y_{k+1})$ and $y \mapsto (k \mapsto y_{k-1})$ (\leandecl{twoSidedShift\_\allowbreak{}mem}, \texttt{L6852}; \leandecl{twoSidedUnshift\_\allowbreak{}mem}, \texttt{L6861}), giving the bilateral shift homeomorphism $\widehat{T} : \widehat{X} \to \widehat{X}$ (\leandecl{twoSidedShift}, \texttt{L6870}). The one-sided restriction $\pi : \widehat{X} \to X$, $\pi(y)(n) = y_n$ for $n \in \mathbb{N}$ (\leandecl{projPlus\_\allowbreak{}mem}, \texttt{L6883}; \leandecl{projPlus}, \texttt{L6887}), is a continuous semi-conjugacy satisfying $\pi \circ \widehat{T} = T \circ \pi$, and each $y \in \widehat{X}$ carries the bilateral orbit map $k \mapsto \widehat{T}^k y$ for $k \in \mathbb{Z}$ (\leandecl{biOrbit}, \texttt{L6890}). Moreover, $\pi$ is surjective because $T(X) = X$ (since $T(X)$ is nonempty, closed by compactness of $X$, and satisfies $T(T(X)) \subseteq T(X)$, hence equals $X$ by Proposition~3.1), allowing recursive selection of preimages $x_0 = x$ and $T(x_{m+1}) = x_m$.
+
+Define two explicit bilateral extensions $\widehat{\omega}^A, \widehat{\omega}^B \in \widehat{X}$ of $\omega^*$ (\leandecl{biSeqA}, \texttt{L6896}; \leandecl{biSeqB}, \texttt{L6901}; membership \leandecl{biSeqA\_\allowbreak{}mem\_\allowbreak{}twoSidedSet}, \texttt{L6932}, and \leandecl{biSeqB\_\allowbreak{}mem\_\allowbreak{}twoSidedSet}, \texttt{L6937}; points \leandecl{biOmegaA}, \texttt{L6942}, and \leandecl{biOmegaB}, \texttt{L6945}) by
+\begin{equation*}
+\widehat{\omega}^A_z = \begin{cases} \omega^*_z, & z \ge 0, \\ (u^A_{-z})_0, & z < 0, \end{cases} \qquad \widehat{\omega}^B_z = \begin{cases} \omega^*_z, & z \ge 0, \\ (u^B_{-z})_0, & z < 0. \end{cases} \tag{6.2}
+\end{equation*}
+
+Membership in $\widehat{X}_0$ follows immediately from $T(u^A_{s+1}) = u^A_s$ and $T(u^B_{s+1}) = u^B_s$: for every $k \ge 0$, the ray $n \mapsto \widehat{\omega}^A_{k + n}$ equals $T^k \omega^* \in X_0$, and for every $k < 0$, the ray $n \mapsto \widehat{\omega}^A_{k + n}$ equals $u^A_{-k} \in X_0$ (and identically for $\widehat{\omega}^B$). In particular, $\pi(\widehat{T}^k \widehat{\omega}^A) = T^k \omega^*$ for $k \ge 0$ and $\pi(\widehat{T}^{-s} \widehat{\omega}^A) = u^A_s$ for $s \ge 1$, while $\pi(\widehat{T}^{-s} \widehat{\omega}^B) = u^B_s$ for $s \ge 1$. Moreover, evaluating at $z = -1$ via (4.5) gives $\widehat{\omega}^A_{-1} = (u^A_1)_0 = 0$ and $\widehat{\omega}^B_{-1} = (u^B_1)_0 = 1$, so $\widehat{\omega}^A \neq \widehat{\omega}^B$.
+
+Define the balanced bilateral empirical Borel probability measures (\leandecl{empTwoSided}, \texttt{L6948}; \leandecl{empTwoSided\_\allowbreak{}isProb}, \texttt{L6955})
+\begin{equation*}
+\widehat{\nu}_k = \frac{1}{2 p_k} \sum_{j=0}^{2 p_k - 1} \delta_{\widehat{T}^{p_{k+1} + j} \widehat{\omega}^A} \qquad (k \in \mathbb{N}). \tag{6.3}
+\end{equation*}
+
+Note that $\pi_* \widehat{\nu}_k = (\nu_k^A + \nu_k^B)/2$ because $\pi(\widehat{T}^m \widehat{\omega}^A) = T^m \omega^*$ for all $m \ge 0$. Any two-sided cylinder function $g_{M, L, u}(y) = \mathbf{1}_{\{y[-M, -M + L) = u\}}$ ($M \ge 0$, $L \ge 1$, $u \in \{0, 1\}^L$) satisfies $g_{M, L, u} \circ \widehat{T}^M = \mathbf{1}_{[u]} \circ \pi$. For every $k$ with $p_{k+1} \ge M$, telescoping along the $2 p_k$-point average gives
+\begin{equation*}
+\left|\int_{\widehat{X}} g_{M, L, u} \, d\widehat{\nu}_k - \int_X \mathbf{1}_{[u]} \, d\left(\frac{\nu_k^A + \nu_k^B}{2}\right)\right| = \left|\int_{\widehat{X}} g_{M, L, u} \, d\widehat{\nu}_k - \int_{\widehat{X}} (g_{M, L, u} \circ \widehat{T}^M) \, d\widehat{\nu}_k\right| \le \frac{M}{p_k} \to 0. \tag{6.4}
+\end{equation*}
+
+By uniform approximation of every $f \in C(\widehat{X}, \mathbb{R})$ by finite linear combinations of symmetric cylinders $g_{M, 2 M + 1, u}$ (the exact two-sided analogue of Lemma~3.4) and weak-star compactness of $\mathcal{M}(\widehat{X})$, $(\widehat{\nu}_k)$ converges weak-star to a unique Borel probability measure $\widehat{\mu} \in \mathcal{M}(\widehat{X})$ (\leandecl{muTwoSided}, \texttt{L6966}).
+
+\begin{theorem}\textnormal{(Theorem~1.4; \leandecl{twoSided\_\allowbreak{}invertible\_\allowbreak{}minimal\_\allowbreak{}fsigma\_\allowbreak{}not\_\allowbreak{}gdelta}, \texttt{L8017}, and \leandecl{exists\_\allowbreak{}minimal\_\allowbreak{}homeomorph\_\allowbreak{}genericPoints\_\allowbreak{}isFSigma\_\allowbreak{}not\_\allowbreak{}isGDelta}, \texttt{L8040}).}
+The invertible system $(\widehat{X}, \widehat{T})$ is minimal, $\widehat{\mu} \in \mathcal{M}_{\widehat{T}}(\widehat{X})$, $\pi_* \widehat{\mu} = \mu$, and (1.11) holds. Consequently, $\mathrm{Gen}(\widehat{T}, \widehat{\mu})$ is countably infinite, $F_\sigma$, not $G_\delta$, and $\widehat{\mu}$-null, and $\widehat{\mu}$ is not ergodic.
+\end{theorem}
+
+\begin{proof}
+\emph{Minimality.} Let $E \subseteq \widehat{X}$ be nonempty and closed with $\widehat{T}(E) \subseteq E$. Then $\pi(E) \subseteq X$ is nonempty, closed (since $E$ is compact and $X$ is Hausdorff), and satisfies $T(\pi(E)) = \pi(\widehat{T}(E)) \subseteq \pi(E)$, so $\pi(E) = X$ by Proposition~3.1. Let $y \in \widehat{X}$ and fix $M \ge 0$. Applying $\pi(E) = X$ to the shifted one-sided ray $x^{(M)} = \pi(\widehat{T}^{-M} y) \in X$ produces $z \in E$ with $\pi(z) = \pi(\widehat{T}^{-M} y)$. Then $\widehat{T}^M z \in E$, and for every $k \in [-M, M]$ one has $k + M \ge 0$, so $(\widehat{T}^M z)_k = z_{k + M} = (\widehat{T}^{-M} y)_{k + M} = y_k$. Letting $M \to \infty$ in the closed set $E$ gives $y \in E$, proving $\widehat{X} = E$.
+
+\emph{Invariance and factor identity.} Telescoping $f \circ \widehat{T} - f$ along $\widehat{\nu}_k$ gives $|\int (f \circ \widehat{T} - f) \, d\widehat{\nu}_k| \le \|f\|_\infty / p_k \to 0$, so $\widehat{T}_* \widehat{\mu} = \widehat{\mu}$. For every $h \in C(X, \mathbb{R})$, $\int_X h \, d(\pi_* \widehat{\mu}) = \int_{\widehat{X}} (h \circ \pi) \, d\widehat{\mu} = \lim_{k \to \infty} (\int_X h \, d\nu_k^A + \int_X h \, d\nu_k^B)/2 = \int_X h \, d\mu$, so $\pi_* \widehat{\mu} = \mu$.
+
+\emph{Generic-set pullback.} If $y \in \mathrm{Gen}(\widehat{T}, \widehat{\mu})$, then for every $h \in C(X, \mathbb{R})$ one has $A_N h(\pi(y)) = A_N(h \circ \pi)(y) \to \int_{\widehat{X}} (h \circ \pi) \, d\widehat{\mu} = \int_X h \, d\mu$, so $\pi(y) \in \mathrm{Gen}(T, \mu)$. Conversely, suppose $\pi(y) \in \mathrm{Gen}(T, \mu)$. To show $y \in \mathrm{Gen}(\widehat{T}, \widehat{\mu})$, by two-sided cylinder approximation it suffices to check $f = g_{M, L, u}$. Applying (2.2) $M$ times and using $g_{M, L, u} \circ \widehat{T}^M = \mathbf{1}_{[u]} \circ \pi$ together with $\widehat{T}$-invariance of $\widehat{\mu}$ yields
+\begin{equation*}
+\begin{aligned}
+&\lim_{N \to \infty} A_N g_{M, L, u}(y) = \lim_{N \to \infty} A_N g_{M, L, u}(\widehat{T}^M y) = \lim_{N \to \infty} A_N \mathbf{1}_{[u]}(\pi(y)) \\
+&= \int_X \mathbf{1}_{[u]} \, d\mu = \int_{\widehat{X}} g_{M, L, u} \, d\widehat{\mu}.
+\end{aligned} \tag{6.5}
+\end{equation*}
+
+Hence $\mathrm{Gen}(\widehat{T}, \widehat{\mu}) = \pi^{-1}(\mathrm{Gen}(T, \mu))$.
+
+\emph{Exact two-orbit decomposition.} Both $\widehat{\omega}^A$ and $\widehat{\omega}^B$ satisfy $\pi(\widehat{\omega}^A) = \pi(\widehat{\omega}^B) = \omega^* \in \mathrm{Gen}(T, \mu)$, so their bilateral orbits lie in $\pi^{-1}(\mathrm{Gen}(T, \mu))$. Conversely, let $y \in \widehat{X}$ satisfy $\pi(y) \in \mathrm{Gen}(T, \mu)$. First classify the fiber $\pi^{-1}(\{\omega^*\})$: if $\pi(w) = \omega^*$, then for every $s \ge 1$ the point $w_s = \pi(\widehat{T}^{-s} w) \in X$ satisfies $T(w_1) = \omega^*$ and $T(w_{s+1}) = w_s$. By Theorem~4.4, $T^{-1}(\{\omega^*\}) = \{u^A_1, u^B_1\}$. Moreover, by induction on $s \ge 1$, $T^{-1}(\{u^A_s\}) = \{u^A_{s+1}\}$ and $T^{-1}(\{u^B_s\}) = \{u^B_{s+1}\}$ (any $v \in T^{-1}(\{u^A_s\})$ lies in $\mathcal{O}_{\mathrm{gr}}(T, \omega^*)$, and inspecting the action of $T$ on the three disjoint branches of Theorem~4.4 forces $v = u^A_{s+1}$, since $u^A_s \neq \omega^*$). Thus either $w_s = u^A_s$ for all $s \ge 1$, giving $w_{-s} = (u^A_s)_0 = \widehat{\omega}^A_{-s}$ and $w = \widehat{\omega}^A$, or $w_s = u^B_s$ for all $s \ge 1$, giving $w = \widehat{\omega}^B$. Hence $\pi^{-1}(\{\omega^*\}) = \{\widehat{\omega}^A, \widehat{\omega}^B\}$. Now apply Theorem~4.4 to $\pi(y)$:
+\begin{itemize}
+\item If $\pi(y) = T^r \omega^*$ ($r \ge 0$), set $w = \widehat{T}^{-r} y$; then $T^r(\pi(w)) = \pi(y) = T^r \omega^*$, so $\pi(w) \in \mathcal{O}_{\mathrm{gr}}(T, \omega^*)$. By Theorem~4.4, either $\pi(w) = T^m \omega^*$ (forcing $m = 0$ by injectivity of $m \mapsto T^m \omega^*$, so $w \in \pi^{-1}(\{\omega^*\}) = \{\widehat{\omega}^A, \widehat{\omega}^B\}$ and $y \in \{\widehat{T}^r \widehat{\omega}^A, \widehat{T}^r \widehat{\omega}^B\}$), or $\pi(w) = u^A_s$ with $s \ge 1$ (forcing $T^r(u^A_s) = T^r \omega^*$, impossible because for $s \le r$ this gives $T^{r - s} \omega^* = T^r \omega^*$ with $s \ge 1$ and for $s > r$ this gives $u^A_{s - r} = T^r \omega^*$ with $s - r \ge 1$), or $\pi(w) = u^B_s$ with $s \ge 1$ (equally impossible).
+\item If $\pi(y) = u^A_s$ ($s \ge 1$), then $\pi(\widehat{T}^s y) = T^s(u^A_s) = \omega^*$, so $\widehat{T}^s y \in \{\widehat{\omega}^A, \widehat{\omega}^B\}$; since $\pi(\widehat{T}^{-s} \widehat{\omega}^B) = u^B_s \neq u^A_s$, necessarily $\widehat{T}^s y = \widehat{\omega}^A$ and $y = \widehat{T}^{-s} \widehat{\omega}^A$.
+\item If $\pi(y) = u^B_s$ ($s \ge 1$), identically $y = \widehat{T}^{-s} \widehat{\omega}^B$.
+\end{itemize}
+
+This establishes (1.11). If $\widehat{T}^j \widehat{\omega}^A = \widehat{T}^k \widehat{\omega}^B$, replacing $(j, k)$ by $(j - m, k - m)$ with $m = \max(j, k) + 1$ gives $\widehat{T}^{-s_1} \widehat{\omega}^A = \widehat{T}^{-s_2} \widehat{\omega}^B$ with $s_1, s_2 \ge 1$, and applying $\pi$ gives $u^A_{s_1} = u^B_{s_2}$, contradicting Theorem~4.4; thus the two bilateral orbits are disjoint. Applying the same negative shift shows injectivity of $k \mapsto \widehat{T}^k \widehat{\omega}^A$ and $k \mapsto \widehat{T}^k \widehat{\omega}^B$. Therefore $\mathrm{Gen}(\widehat{T}, \widehat{\mu})$ is countably infinite and $F_\sigma$. It is not $G_\delta$ by Proposition~2.4, because $\widehat{\omega}^A \in \mathrm{Gen}(\widehat{T}, \widehat{\mu})$ while choosing any $y_A \in \pi^{-1}(\mathrm{Gen}(T, \mu_A))$ (nonempty by surjectivity of $\pi$ and Theorem~5.4) yields $y_A \notin \pi^{-1}(\mathrm{Gen}(T, \mu)) = \mathrm{Gen}(\widehat{T}, \widehat{\mu})$. Finally, $\widehat{\mu}(\mathrm{Gen}(\widehat{T}, \widehat{\mu})) = \widehat{\mu}(\pi^{-1}(\mathrm{Gen}(T, \mu))) = \mu(\mathrm{Gen}(T, \mu)) = 0$ by Corollary~4.6, and Proposition~2.8(3) implies that $\widehat{\mu}$ is not ergodic.
+\end{proof}
+
+\subsection{The continuum-cardinality minimal product $(X \times \mathbb{Z}_3, T \times S, \mu \times \lambda_3)$}
+
+Realize the compact triadic odometer $\mathbb{Z}_3$ as the explicit projective limit (\leandecl{triadicSet}, \texttt{L8052}; type \leandecl{TriadicOdometer}, \texttt{L8056}; \leandecl{triadicPow\_\allowbreak{}pos}, \texttt{L8059})
+\begin{equation*}
+\mathbb{Z}_3 = \left\{g \in \prod_{m=0}^\infty (\mathbb{Z} / 3^m \mathbb{Z}) : \forall m \in \mathbb{N},\; g_{m+1} \equiv g_m \pmod{3^m}\right\}, \tag{6.6}
+\end{equation*}
+
+with the subspace compact metric topology and Borel $\sigma$-algebra inherited from the countable product of finite discrete spaces, the zero element $g^{(0)} = (0 \bmod 3^m)_{m \ge 0}$ (\leandecl{triadicZero\_\allowbreak{}mem}, \texttt{L8062}; \leandecl{triadicZero}, \texttt{L8067}), and the continuous adding-machine map $S : \mathbb{Z}_3 \to \mathbb{Z}_3$, $(S g)_m = (g_m + 1) \bmod 3^m$ (\leandecl{triadicSucc\_\allowbreak{}mem}, \texttt{L8071}; \leandecl{triadicSucc}, \texttt{L8079}). Thus $(S^n g)_m = (g_m + n) \bmod 3^m$ for all $n, m \in \mathbb{N}$. Define the explicit Cantor embedding $\iota : \{0, 1\}^{\mathbb{N}} \to \mathbb{Z}_3$ (\leandecl{cantorToTriadic\_\allowbreak{}lt}, \texttt{L8083}; \leandecl{cantorToTriadic\_\allowbreak{}mem}, \texttt{L8094}; \leandecl{cantorToTriadic}, \texttt{L8102}) by
+\begin{equation*}
+\iota(b)_m = \sum_{i=0}^{m-1} b_i \, 3^i \in \{0, 1, \ldots, 3^m - 1\} \qquad (b \in \{0, 1\}^{\mathbb{N}},\; m \in \mathbb{N}). \tag{6.7}
+\end{equation*}
+
+Define the level-$m$ uniform empirical measure $\lambda_{3, m} = 3^{-m} \sum_{j=0}^{3^m - 1} \delta_{S^j g^{(0)}}$ (\leandecl{empTriadic}, \texttt{L8107}; probability law \leandecl{empTriadic\_\allowbreak{}isProb}, \texttt{L8112}). For every triadic cylinder $C_{m, a} = \{g \in \mathbb{Z}_3 : g_m = a\}$ ($0 \le a < 3^m$) and every $\ell \ge m$, exactly $3^{\ell - m}$ residues $j \in \{0, \ldots, 3^\ell - 1\}$ satisfy $j \equiv a \pmod{3^m}$, so $\int_{\mathbb{Z}_3} \mathbf{1}_{C_{m, a}} \, d\lambda_{3, \ell} = 3^{-m}$ is independent of $\ell \ge m$. By uniform approximation of continuous functions on $\mathbb{Z}_3$ by level-$m$ cylinder combinations and weak-star compactness, $\lambda_{3, \ell}$ converges weak-star to the $S$-invariant Haar probability measure $\lambda_3 \in \mathcal{M}_S(\mathbb{Z}_3)$ (\leandecl{haarTriadic}, \texttt{L8122}), satisfying $\lambda_3(C_{m, a}) = 3^{-m}$ and $\mathrm{Gen}(S, \lambda_3) = \mathbb{Z}_3$ (for every $g \in \mathbb{Z}_3$ and $N = q 3^m + r$ with $0 \le r < 3^m$, each complete period of length $3^m$ hits $a \bmod 3^m$ exactly once, so $|S_N \mathbf{1}_{C_{m, a}}(g) - q| \le 1$ and $A_N \mathbf{1}_{C_{m, a}}(g) \to 3^{-m}$).
+
+On the compact metric product $X \times \mathbb{Z}_3$, define the product map $T \times S$ and product measure $\mu \times \lambda_3$ (\leandecl{prodShift}, \texttt{L8129}; \leandecl{prodMu}, \texttt{L8134}).
+
+\begin{theorem}\textnormal{(Theorem~1.5; see \leandecl{product\_\allowbreak{}minimal\_\allowbreak{}continuum\_\allowbreak{}fsigma\_\allowbreak{}not\_\allowbreak{}gdelta}, \texttt{L9170}, and \leandecl{exists\_\allowbreak{}minimal\_\allowbreak{}uncountable\_\allowbreak{}genericPoints\_\allowbreak{}isFSigma\_\allowbreak{}not\_\allowbreak{}isGDelta}, \texttt{L9327}).}
+The product system $(X \times \mathbb{Z}_3, T \times S)$ is continuous and minimal, $\mu \times \lambda_3 \in \mathcal{M}_{T \times S}(X \times \mathbb{Z}_3)$, and (1.12) holds. Consequently, $\mathrm{Gen}(T \times S, \mu \times \lambda_3)$ is $F_\sigma$, not $G_\delta$, uncountable, of exact continuum cardinality $2^{\aleph_0}$, and $(\mu \times \lambda_3)$-null, and $\mu \times \lambda_3$ is not ergodic.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1 (Coprime-period joint minimality).} Continuity of $T \times S$ is immediate from continuity of $T$ and $S$. Recall from Section~3.1 that every level-$k$ block length $p_k = 2^{k^2 + 4 k + 1}$ is a power of $2$, so $\gcd(p_k, 3^m) = 1$ for all $k, m \in \mathbb{N}$. Let $E \subseteq X \times \mathbb{Z}_3$ be nonempty and closed with $(T \times S)(E) \subseteq E$, and pick $(x, g) \in E$. By Proposition~3.1, there is a sequence $(n_i)_{i=0}^\infty$ in $\mathbb{N}$ with $T^{n_i} x \to \omega^*$; passing to a convergent subsequence of $(S^{n_i} g)$ in the compact metric space $\mathbb{Z}_3$ yields $g_* \in \mathbb{Z}_3$ with $(\omega^*, g_*) \in E$. Now let $(y, h) \in X \times \mathbb{Z}_3$ be arbitrary, and fix a word length $L \ge 1$ and a triadic level $m \ge 1$. Since $y \in X_0$, choose $a \in \mathbb{N}$ with $y[0, L) = \omega^*[a, a + L)$, choose $k \in \mathbb{N}$ with $a + L \le p_k$ so that $y[0, L) = C_k[a, a + L)$, and choose $K \ge k + 1$ so large that $2 m_{K+1} > 3^m$. For every $j \in \{1, 2, \ldots, 3^m\}$, child slot $j$ of $C_{K+2} = \omega^*[0, p_{K+2})$ equals $D_{K+1}$, whose child slot $0$ is $A_K$; iterating child slot $0$ down to $A_{k+1}$ and then taking child slot $m_k$ yields $\omega^*[j p_{K+1} + m_k p_k, j p_{K+1} + m_k p_k + p_k) = C_k$ for every $1 \le j \le 3^m$. Because $\gcd(p_{K+1}, 3^m) = 1$, as $j$ runs over $\{1, 2, \ldots, 3^m\}$ the residue $((g_*)_m + j p_{K+1} + m_k p_k + a) \bmod 3^m$ runs bijectively over $\mathbb{Z} / 3^m \mathbb{Z}$. Selecting the unique $j \in \{1, \ldots, 3^m\}$ making $n = j p_{K+1} + m_k p_k + a$ satisfy $((g_*)_m + n) \bmod 3^m = h_m$ ensures both $(T^n \omega^*)[0, L) = C_k[a, a + L) = y[0, L)$ and $(S^n g_*)_m = h_m$, with $(T^n \omega^*, S^n g_*) \in E$. Letting $L, m \to \infty$ in the closed set $E$ gives $(y, h) \in E$, proving $E = X \times \mathbb{Z}_3$ and hence minimality of $(X \times \mathbb{Z}_3, T \times S)$.
+
+\emph{Step 2 (Product invariance and generic-set factorization).} On measurable rectangles $A \times B$, $((T \times S)_* (\mu \times \lambda_3))(A \times B) = (\mu \times \lambda_3)(T^{-1}(A) \times S^{-1}(B)) = \mu(T^{-1}(A)) \lambda_3(S^{-1}(B)) = \mu(A) \lambda_3(B) = (\mu \times \lambda_3)(A \times B)$; since measurable rectangles form a $\pi$-system generating $\mathcal{B}(X \times \mathbb{Z}_3)$ and both measures have total mass $1$, $\mu \times \lambda_3 \in \mathcal{M}_{T \times S}(X \times \mathbb{Z}_3)$.
+
+For the factorization (1.12), if $(x, g) \in \mathrm{Gen}(T \times S, \mu \times \lambda_3)$, testing observables $(x', g') \mapsto f(x')$ for $f \in C(X, \mathbb{R})$ (whose $(\mu \times \lambda_3)$-integral equals $\int_X f \, d\mu$ by the first-marginal identity) gives $x \in \mathrm{Gen}(T, \mu)$, so $\mathrm{Gen}(T \times S, \mu \times \lambda_3) \subseteq \mathrm{Gen}(T, \mu) \times \mathbb{Z}_3$. Conversely, let $x \in \mathrm{Gen}(T, \mu)$ and $g \in \mathbb{Z}_3$. Every $F \in C(X \times \mathbb{Z}_3, \mathbb{R})$ is uniformly continuous on the compact product, so for any $\varepsilon > 0$ there exist $L, m \ge 1$ such that $F$ varies by less than $\varepsilon$ on each clopen product cylinder $[u] \times C_{m, a}$ ($u \in \{0, 1\}^L$, $0 \le a < 3^m$), approximating $F$ uniformly by a finite linear combination of $\mathbf{1}_{[u]}(x') \mathbf{1}_{C_{m, a}}(g')$. Since $\int_{X \times \mathbb{Z}_3} \mathbf{1}_{[u]} \mathbf{1}_{C_{m, a}} \, d(\mu \times \lambda_3) = \mu([u]) \lambda_3(C_{m, a}) = 3^{-m} \int_X \mathbf{1}_{[u]} \, d\mu$, it suffices to show
+\begin{equation*}
+\lim_{N \to \infty} \frac{1}{N} \sum_{n=0}^{N-1} \mathbf{1}_{[u]}(T^n x) \mathbf{1}_{C_{m, a}}(S^n g) = 3^{-m} \int_X \mathbf{1}_{[u]} \, d\mu. \tag{6.8}
+\end{equation*}
+
+Because $x \in \mathrm{Gen}(T, \mu) = \mathcal{O}_{\mathrm{gr}}(T, \omega^*)$ (Theorem~4.4), write $T^{a_0} x = T^{b_0} \omega^*$; shifting the index by $a_0$ and $b_0$ changes the average in (6.8) by $O(1/N)$ while merely replacing $a$ by the unique residue $a' \in \{0, \ldots, 3^m - 1\}$ congruent to $a + a_0 - b_0 - g_m \pmod{3^m}$, reducing (6.8) to proving
+\begin{equation*}
+\lim_{N \to \infty} \frac{1}{N} \sum_{\substack{0 \le n < N \\ n \equiv a' \pmod{3^m}}} \mathbf{1}_{[u]}(T^n \omega^*) = 3^{-m} \frac{a_\infty(u) + b_\infty(u)}{2} \tag{6.9}
+\end{equation*}
+
+for every residue $a' \bmod 3^m$. Let $Q = 3^m$, and consider any scale $k \ge 1$ with $p_{k-1} \ge L$ and $m_{k-1} > Q$. For an individual block $A_k = A_{k-1}^{m_{k-1}} C_{k-1} B_{k-1} A_{k-1}^{m_{k-1} - 2}$ placed at an arbitrary base index $n_0$, partition the first run $A_{k-1}^{m_{k-1}}$ into $\lfloor m_{k-1} / Q \rfloor$ consecutive packets of $Q$ identical copies of $A_{k-1}$ plus fewer than $Q$ leftover blocks, and similarly partition the second run $A_{k-1}^{m_{k-1} - 2}$ into $\lfloor (m_{k-1} - 2) / Q \rfloor$ consecutive packets of $Q$ identical copies of $A_{k-1}$ plus fewer than $Q$ leftover blocks. Because $\gcd(p_{k-1}, Q) = 1$, inside any packet starting at $n_1$ and for each internal position $0 \le i \le p_{k-1} - L$ with $A_{k-1}[i, i + L) = u$, the $Q$ indices $n_1 + j p_{k-1} + i$ ($0 \le j < Q$) cover all $Q$ residue classes modulo $Q$, so \emph{exactly one} is congruent to $a' \pmod{Q}$. Accounting for at most $Q L$ seam positions per packet and at most $(2 Q + 2) p_{k-1}$ positions outside the complete packets, the count of $u$-occurrences congruent to $a' \pmod{Q}$ inside $A_k$ equals $Q^{-1} p_k a_{k-1}(u)$ up to an additive error bounded by $p_k (2 L / p_{k-1} + (Q + 1) / m_{k-1})$, uniformly in $n_0 \bmod Q$. The identical packet decomposition on $B_k$ gives $Q^{-1} p_k b_{k-1}(u)$ with the same uniform error bound. Consequently, every balanced pair $P_k = A_k B_k$ (length $2 p_k$), every block $D_{k+1} = P_k^{m_k}$ (length $p_{k+1}$), and every block $C_{k+1} = C_k D_k^{2 m_k - 1}$ (unpacking each of the $2 m_k - 1$ copies of $D_k = P_{k-1}^{m_{k-1}}$ into $\lfloor m_{k-1} / Q \rfloor$ packets of $Q$ consecutive pairs $P_{k-1}$ of length $2 p_{k-1}$, since $\gcd(2 p_{k-1}, Q) = 1$) has residue-$a'$ occurrence density equal to $Q^{-1}(a_{k-1}(u) + b_{k-1}(u))/2$ up to $O(L / p_{k-1} + Q / m_{k-1})$, uniformly in the starting residue modulo $Q$. Decomposing any $N \in [p_{k+1}, p_{k+2})$ as in Proposition~3.6 into $C_{k+1}$, $q - 1$ copies of $D_{k+1}$, $h$ balanced pairs $P_k$, and a remainder $\rho < 2 p_k = p_{k+1} / m_k$, and choosing $k_0$ so large that $Q / m_{k_0 - 1}$, $L / p_{k_0 - 1}$, $1 / m_{k_0}$, $|a_{k_0 - 1}(u) - a_\infty(u)|$, and $|b_{k_0 - 1}(u) - b_\infty(u)|$ are all arbitrarily small, establishes (6.9) for all $N \ge p_{k_0 + 1}$ and hence proves (1.12).
+
+\emph{Step 3 (Borel class, exact continuum cardinality, and non-ergodicity).} Writing $\mathrm{Gen}(T, \mu) = \bigcup_{n=0}^\infty F_n$ with each $F_n$ closed in $X$ (Corollary~4.6), identity (1.12) gives $\mathrm{Gen}(T \times S, \mu \times \lambda_3) = \bigcup_{n=0}^\infty (F_n \times \mathbb{Z}_3)$, a countable union of closed sets in $X \times \mathbb{Z}_3$, hence $F_\sigma$. It contains $(\omega^*, g^{(0)})$ and omits $(x_A, g^{(0)})$ for any $x_A \in \mathrm{Gen}(T, \mu_A)$, so by Proposition~2.4 and Step 1 it is not $G_\delta$.
+
+For cardinality, first verify that $\iota : \{0, 1\}^{\mathbb{N}} \to \mathbb{Z}_3$ in (6.7) is injective: if $b \neq b'$, let $m$ be the least index with $b_m \neq b'_m$; then $\sum_{i=0}^{m-1} b_i 3^i = \sum_{i=0}^{m-1} b'_i 3^i$, so $\iota(b)_{m+1} - \iota(b')_{m+1} = (b_m - b'_m) 3^m \in \{\pm 3^m\}$, forcing $\iota(b)_{m+1} \neq \iota(b')_{m+1}$. Therefore $b \mapsto (\omega^*, \iota(b))$ is an explicit injection $\{0, 1\}^{\mathbb{N}} \hookrightarrow \mathrm{Gen}(T, \mu) \times \mathbb{Z}_3 = \mathrm{Gen}(T \times S, \mu \times \lambda_3)$; since $\{0, 1\}^{\mathbb{N}}$ is uncountable by Cantor's diagonal argument, $\mathrm{Gen}(T \times S, \mu \times \lambda_3)$ is uncountable. In the reverse direction, every $(x, g) \in X \times \mathbb{Z}_3$ is uniquely determined by $x \in \{0, 1\}^{\mathbb{N}}$ and the binary bits of the residues $g_m \in \{0, \ldots, 3^m - 1\}$ across $m \in \mathbb{N}$ (for instance, encoding $(x, g)$ into $\{0, 1\}^{\mathbb{N}}$ via a pairing function $\langle u, v \rangle : \mathbb{N} \times \mathbb{N} \hookrightarrow \mathbb{N}$, storing $x_n$ on even indices and the truth value $(g_m = k)$ at paired odd indices), producing an explicit injection $\mathrm{Gen}(T \times S, \mu \times \lambda_3) \hookrightarrow \{0, 1\}^{\mathbb{N}}$. By the Cantor--Bernstein theorem, $|\mathrm{Gen}(T \times S, \mu \times \lambda_3)| = |\{0, 1\}^{\mathbb{N}}| = 2^{\aleph_0}$.
+
+Finally, $(\mu \times \lambda_3)(\mathrm{Gen}(T, \mu) \times \mathbb{Z}_3) = \mu(\mathrm{Gen}(T, \mu)) \lambda_3(\mathbb{Z}_3) = 0 \cdot 1 = 0$ by Corollary~4.6, so Proposition~2.8(3) yields non-ergodicity of $\mu \times \lambda_3$. This completes the proof of Theorem~1.5.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\caption{Complete Borel complexity, cardinality, and measure classification of generic sets across the minimal dynamical systems and invariant measures formalized in \texttt{Mathoverflow481312.lean}.}
+\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{@{}lcclccccc@{}}
+\toprule
+System and measure & $\int \varphi$ & Erg. & Structure of $\mathrm{Gen}$ & Card. & Meas. & $G_\delta$ & $F_{\sigma\delta}$ & Borel class \\
+\midrule
+$(X, T, \mu_A)$ & $\alpha_\infty$ & Yes & $\{A_N \varphi \to \alpha_\infty\}$ & $2^{\aleph_0}$ & $1$ & No & Yes & $\Pi^0_3 \setminus \Pi^0_2$ \\
+$(X, T, \mu_B)$ & $1 - \alpha_\infty$ & Yes & $\{A_N \varphi \to 1 - \alpha_\infty\}$ & $2^{\aleph_0}$ & $1$ & No & Yes & $\Pi^0_3 \setminus \Pi^0_2$ \\
+$(X, T, \mu_t)$, $t \in (0, 1) \setminus \{1/2\}$ & $(1 - 2 t)\alpha_\infty + t$ & No & $\emptyset$ & $0$ & $0$ & Yes & Yes & Clopen ($\Delta^0_1$) \\
+$(X, T, \mu)$, $\mu = \mu_{1/2}$ & $1/2$ & No & $\mathcal{O}_{\mathrm{gr}}(T, \omega^*)$ ($3$ rays) & $\aleph_0$ & $0$ & No & Yes & $\Sigma^0_2 \setminus \Pi^0_2$ \\
+$(\widehat{X}, \widehat{T}, \widehat{\mu})$ (homeom.) & $1/2$ & No & $2$ disjoint $\mathbb{Z}$-orbits & $\aleph_0$ & $0$ & No & Yes & $\Sigma^0_2 \setminus \Pi^0_2$ \\
+$(X \times \mathbb{Z}_3, T \times S, \mu \times \lambda_3)$ & $1/2$ & No & $\mathcal{O}_{\mathrm{gr}}(T, \omega^*) \times \mathbb{Z}_3$ & $2^{\aleph_0}$ & $0$ & No & Yes & $\Sigma^0_2 \setminus \Pi^0_2$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{99}
+
+\bibitem{r1}
+D. Airey, S. Jackson, D. Kwietniak, and B. Mance, \emph{Borel complexity of sets of normal numbers via generic points in subshifts with specification}, Trans. Amer. Math. Soc. \textbf{373} (2020), no. 7, 4561--4584. \url{https://doi.org/10.1090/tran/8001}
+
+\bibitem{r2}
+K. Deka, S. Jackson, D. Kwietniak, and B. Mance, \emph{Borel complexity of sets of points with prescribed Birkhoff averages in Polish dynamical systems with a specification property}, Ergodic Theory Dynam. Systems \textbf{45} (2025), no. 9, 2695--2723. \url{https://doi.org/10.1017/etds.2024.123}
+
+\bibitem{r3}
+M. Denker, C. Grillenberger, and K. Sigmund, \emph{Ergodic Theory on Compact Spaces}, Lecture Notes in Mathematics, vol. 527, Springer-Verlag, Berlin--New York, 1976. \url{https://doi.org/10.1007/BFb0082364}
+
+\bibitem{r4}
+T. Downarowicz, \emph{The Choquet simplex of invariant measures for minimal flows}, Israel J. Math. \textbf{74} (1991), no. 2--3, 241--256. \url{https://doi.org/10.1007/BF02775789}
+
+\bibitem{r5}
+T. Downarowicz, \emph{Survey of odometers and Toeplitz flows}, in \emph{Algebraic and Topological Dynamics}, Contemp. Math., vol. 385, Amer. Math. Soc., Providence, RI, 2005, pp. 7--37. \url{https://doi.org/10.1090/conm/385/07188}
+
+\bibitem{r6}
+K. Gelfert and D. Kwietniak, \emph{On density of ergodic measures and generic points}, Ergodic Theory Dynam. Systems \textbf{38} (2018), no. 5, 1745--1767. \url{https://doi.org/10.1017/etds.2016.97}
+
+\bibitem{r7}
+Dominik Kwietniak, \emph{Borel complexity of the set of generic points for an invariant measure in a minimal system}, MathOverflow question 481312, 2024. \url{https://mathoverflow.net/questions/481312}
+
+\bibitem{r8}
+J. C. Oxtoby, \emph{Ergodic sets}, Bull. Amer. Math. Soc. \textbf{58} (1952), no. 2, 116--136. \url{https://doi.org/10.1090/S0002-9904-1952-09580-X}
+
+\bibitem{r9}
+K. Sigmund, \emph{On minimal centers of attraction and generic points}, J. Reine Angew. Math. \textbf{295} (1977), 72--79. \url{https://doi.org/10.1515/crll.1977.295.72}
+
+\bibitem{r10}
+S. Williams, \emph{Toeplitz minimal flows which are not uniquely ergodic}, Z. Wahrsch. Verw. Gebiete \textbf{67} (1984), no. 1, 95--107. \url{https://doi.org/10.1007/BF00534085}
+
+\end{thebibliography}
+
+\end{document}
