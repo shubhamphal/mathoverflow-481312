@@ -75,29 +75,21 @@ status:
   axioms: []
 
 automation:
-  category: ai-generated
-  tools:
-    - name: Gemini (Google DeepMind)
-      role: proof-generation
-  human_review: true
+  methods:
+    - method: "agent"
+      models:
+        - "Gemini"
+      framework: "Lean 4 and Mathlib"
+      tool_setup: "Automated proof development with Lean 4 kernel and comparator verification"
 
 fidelity:
-  level: exact
   divergences: ""
 
 review:
-  reviewed: true
+  status: "self-assessed"
   reviewers:
-    - Shubham Milind Phal
-  methodology: >-
-    Verified from a clean checkout under Lean v4.35.0-rc2 (pinned Mathlib4
-    v4.35.0-rc2) at default 200,000 heartbeats with zero warnings under the
-    full mathlibStandardSet linter suite, strict standard-axiom audit
-    (propext, Classical.choice, Quot.sound only; zero sorry, custom axioms,
-    decide, native_decide, or heartbeat overrides), official Lean comparator
-    check on Challenge vs Solution covering all 38 exported theorems, and
-    line-by-line audit of all 52 public definitions and 38 theorem statements
-    against paper/mathoverflow_481312.pdf.
+    - "Shubham Milind Phal"
+  notes: "Verified with the Lean 4 kernel, official comparator, and nanoda without sorry or custom axioms."
 
 alignment:
   definitions:
